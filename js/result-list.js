@@ -22,6 +22,9 @@
 
     let html = `<div class="dl-section">
       <div class="dl-title">全打牌の比較<span class="dl-sub">（${targetShan === 0 ? 'テンパイの待ち' : '受け入れ'}・多い順）</span></div>`;
+    if (analysis.chiitoi) {
+      html += `<div class="dl-legend">※ この手は七対子の形も受け入れ・向聴数に関わっています（七対子を含めて計算）。</div>`;
+    }
     if (analysis.minShan === 1) {
       html += `<div class="dl-legend"><span class="dl-legend-mark"></span>青い枠の牌＝引くと良形（両面・多面待ち）でテンパイできる牌。「良形○枚」はその合計枚数です。</div>`;
     }

@@ -198,6 +198,26 @@
       }
     }
 
+    // 七対子の形が受け入れ・向聴数に関わっているか（解説表示用）
+    let chiitoi = false;
+    if (chiitoiShanten(c14) <= minShan + 1) {
+      for (const r of results) {
+        c14[r.tile]--;
+        const ns = normalShanten(c14);
+        if (ns !== r.shanten) chiitoi = true;
+        else {
+          for (const a of r.accepted) {
+            c14[a.tile]++;
+            if (normalShanten(c14) >= ns) chiitoi = true;
+            c14[a.tile]--;
+            if (chiitoi) break;
+          }
+        }
+        c14[r.tile]++;
+        if (chiitoi) break;
+      }
+    }
+
     // 順位：向聴数 → 受け入れ枚数 → 良形枚数
     const good = results.filter(r => r.shanten === minShan);
     const maxTotal = Math.max(...good.map(r => r.total));
@@ -208,7 +228,7 @@
       r.isMaxUkeire = r.isGood && r.total === maxTotal;
       r.isOptimal = r.isMaxUkeire && (maxGood === null || (r.goodCount || 0) === maxGood);
     }
-    return { results, minShan, maxTotal, maxGood };
+    return { results, minShan, maxTotal, maxGood, chiitoi };
   }
 
   // 孤立牌か（同じ色で前後2以内に牌がない1枚、または1枚だけの字牌）

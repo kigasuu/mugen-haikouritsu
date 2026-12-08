@@ -276,6 +276,7 @@ const DISTRIBUTIONS = [
     { w: 15, list: [[1,6,7],[1,5,8],[1,4,9]] },
   ];
   const QUAD_RATE = 0.05;
+  const NATURAL_RATE = 0.3;     // 実戦寄り（配牌からツモ・打牌を進めた手）の割合
   const SPLIT_RATE = 0.5;
   const SPLITS = { 6: [[3, 3]], 7: [[3, 4]], 8: [[4, 4], [3, 5]], 9: [[4, 5], [3, 6]] };      // 同じ牌4枚の手を残す割合
   const ISOLATED_MARGIN = 2;   // 浮き牌を切るのが正解のとき、他の打牌との差がこの枚数以内なら出題
@@ -321,10 +322,11 @@ const DISTRIBUTIONS = [
   }
 
   // 問題として使えるか（使えるなら簡易解析を返す）
-  function check(hand, target) {
+  // natural: 実戦寄りの手（4枚持ち・七対子も自然に出たものは許す）
+  function check(hand, target, natural) {
     const c = E.countsOf(hand);
     if (c.some(v => v > 4)) return null;
-    if (c.some(v => v === 4) && Math.random() >= QUAD_RATE) return null;
+    if (!natural && c.some(v => v === 4) && Math.random() >= QUAD_RATE) return null;
     if (E.shanten(c) === -1) return null; // すでに和了形の手は出さない
     if (E.bestDiscardShanten(c) !== target) return null;
     const an = E.analyze(hand);
@@ -342,9 +344,11 @@ const DISTRIBUTIONS = [
       const bestIso = Math.max(...iso.map(r => r.total));
       const bestNon = Math.max(...non.map(r => r.total));
       if (bestIso - bestNon > ISOLATED_MARGIN) return null;
+      // 最善が浮き牌切りだけ、という問題も出さない（浮き牌を残してターツを払うのが正解の問題に絞る）
+      if (bestIso > bestNon) return null;
     }
     // 七対子が絡んで正解が変わる手は通常練習では出さない（一般形の練習に絞る）
-    if (E.chiitoiShanten(c) <= target + 1 && chiitoiMatters(c, an)) return null;
+    if (!natural && E.chiitoiShanten(c) <= target + 1 && chiitoiMatters(c, an)) return null;
     return an;
   }
 
@@ -379,11 +383,52 @@ const DISTRIBUTIONS = [
     return parts.sort().join('|');
   }
 
+  // 実戦寄りの手：字牌を除いた108枚の山から配牌13枚を取り、
+  // ツモ → 打牌（基本は受け入れ最大、ときどき別の打牌）を繰り返して、目標の向聴数に届いた時点の14枚を使う
+  function buildNatural(target) {
+    const wall = [];
+    for (let t = 0; t < 27; t++) for (let k = 0; k < 4; k++) wall.push(t);
+    shuffle(wall);
+    const hand = wall.splice(0, 13);
+    for (let step = 0; step < 18 && wall.length; step++) {
+      hand.push(wall.pop());
+      const c = E.countsOf(hand);
+      if (E.shanten(c) === -1) return null;
+      const best = E.bestDiscardShanten(c);
+      if (best === target) return hand.sort((a, b) => a - b);
+      if (best < target) return null;
+      const good = E.analyze(hand).results.filter(r => r.isGood);
+      let pick;
+      if (Math.random() < 0.8) {
+        const mx = Math.max(...good.map(r => r.total));
+        const top = good.filter(r => r.total === mx);
+        pick = top[rnd(top.length)].tile;
+      } else {
+        pick = good[rnd(good.length)].tile;
+      }
+      hand.splice(hand.indexOf(pick), 1);
+    }
+    return null;
+  }
+
   // opts.recent: 直近に出した形の署名（Set）。同じ形は出さない
   function generate(target, opts) {
     const recent = (opts && opts.recent) || null;
-    // 先に配分のグループを決め、その中で作り直す（作りやすい配分に偏らないように）
-    const group = weightedPick(DIST_GROUPS);
+    // 3割は実戦寄りの手
+    if (Math.random() < NATURAL_RATE) {
+      for (let i = 0; i < 3000; i++) {
+        const hand = buildNatural(target);
+        if (!hand) continue;
+        if (recent && recent.has(signature(hand))) continue;
+        if (check(hand, target, true)) {
+          return { hand, suitPats: [], natural: true, analysis: E.analyze(hand, { withShape: true }) };
+        }
+      }
+    }
+    // 形パターンから組み立てる。先に配分のグループを決め、その中で作り直す
+    // （浮き牌入りの配分は、テンパイ問題では浮き牌切りが答えになりやすいので使わない）
+    let group = weightedPick(DIST_GROUPS);
+    if (target === 0 && group === DIST_GROUPS[2]) group = weightedPick(DIST_GROUPS.slice(0, 2));
     for (let i = 0; i < 20000; i++) {
       const cand = buildCandidate(group);
       if (recent && recent.has(signature(cand.hand))) continue;
@@ -394,7 +439,7 @@ const DISTRIBUTIONS = [
     return null;
   }
 
-  const api = { generate, buildCandidate, check, signature, SP, DIST_GROUPS };
+  const api = { generate, buildCandidate, buildNatural, check, signature, SP, DIST_GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.NormalGenerator = api;
 })(typeof window !== 'undefined' ? window : globalThis);
