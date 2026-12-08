@@ -371,6 +371,9 @@ footer a:hover{color:#9ca3af}
 .ctrl-row+.ctrl-row{margin-top:8px}
 </style>
 <link rel="stylesheet" href="css/history.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://mugen-haikouritsu.pages.dev/chiitsu.html">
 </head>
 <body>
 
@@ -593,44 +596,6 @@ function tileHTML(id, opts={}) {
 }
 
 // 有効牌グループ
-function ukeGroupHTML(accepted, title, suitIdx, honorMode) {
-  if (!accepted || accepted.length === 0) return '';
-  const total = accepted.reduce((s,a) => s+a.count, 0);
-  const suitItems = accepted.filter(a => a.tile < 27);
-  const honorItems = accepted.filter(a => a.tile >= 27);
-
-  let html = `<div class="uke-section">
-    <div class="uke-header">${title} <span class="uke-total">${accepted.length}種 ${total}枚</span></div>`;
-
-  if (suitItems.length > 0) {
-    const sTotal = suitItems.reduce((s,a)=>s+a.count,0);
-    html += `<div class="uke-suit-group">
-      <div class="uke-suit-label">${SUIT_KANJI[suitIdx]} — ${suitItems.length}種 ${sTotal}枚</div>
-      <div class="uke-tiles">`;
-    suitItems.forEach(item => {
-      html += `<div class="uke-tile-wrap">
-        <div class="tile-wrap glow-green" style="cursor:default">${tileHTML(item.tile,{size:'sm'})}</div>
-        <div class="uke-count-badge">×${item.count}</div>
-      </div>`;
-    });
-    html += `</div></div>`;
-  }
-  if (honorItems.length > 0) {
-    const hTotal = honorItems.reduce((s,a)=>s+a.count,0);
-    html += `<div class="uke-suit-group">
-      <div class="uke-suit-label">字牌 — ${honorItems.length}種 ${hTotal}枚</div>
-      <div class="uke-tiles">`;
-    honorItems.forEach(item => {
-      html += `<div class="uke-tile-wrap">
-        <div class="tile-wrap glow-green" style="cursor:default">${tileHTML(item.tile,{size:'sm'})}</div>
-        <div class="uke-count-badge">×${item.count}</div>
-      </div>`;
-    });
-    html += `</div></div>`;
-  }
-  html += `</div>`;
-  return html;
-}
 
 // ═══════════════════════════════════════════════════════════════
 //  レンダリング
