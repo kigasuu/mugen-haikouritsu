@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一向聴から最強のテンパイ形を選ぶ考え方 | 牌効率道場</title>
+<meta name="description" content="麻雀の一向聴（イーシャンテン）から最善のテンパイを目指す切り方の考え方。受け入れ最大化だけでなく、テンパイ後の待ちの質も含めた判断を解説します。">
+<meta name="keywords" content="麻雀,牌効率,向聴数,練習,上達">
+<meta property="og:title" content="一向聴から最強のテンパイ形を選ぶ考え方">
+<meta property="og:description" content="麻雀の一向聴（イーシャンテン）から最善のテンパイを目指す切り方の考え方。受け入れ最大化だけでなく、テンパイ後の待ちの質も含めた判断を解説します。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#d4af37;--gold-dim:rgba(212,175,55,0.22);--bg:#0e1a0e;--bg2:#0a120a;--surface:rgba(255,255,255,0.03);--text:#e8dcc8;--sub:#9ca3af;--dim:#6b7280;--green:#4ade80;--red:#f87171;--yellow:#facc15}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;line-height:1.8;min-height:100vh}
+.site-nav{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);border-bottom:1px solid var(--gold-dim);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:900;color:var(--gold);text-decoration:none;letter-spacing:.1em;text-shadow:0 0 20px rgba(212,175,55,.4)}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-link{color:var(--dim);text-decoration:none;font-size:12px;padding:4px 10px;border-radius:16px;border:1px solid transparent;transition:all .15s}
+.nav-link:hover{color:var(--text);border-color:var(--gold-dim)}
+.nav-cta{background:linear-gradient(135deg,#c9952a,var(--gold));color:#1a1200;font-weight:900;font-size:12px;padding:6px 14px;border-radius:16px;text-decoration:none;letter-spacing:.08em}
+.hero{padding:60px 20px 48px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(212,175,55,.07) 0%,transparent 70%);pointer-events:none}
+.hero-n{font-size:11px;letter-spacing:.35em;color:var(--dim);margin-bottom:10px}
+.hero-h{font-family:'Noto Serif JP',serif;font-size:clamp(26px,5.5vw,42px);font-weight:900;color:var(--gold);letter-spacing:.08em;line-height:1.3;text-shadow:0 0 50px rgba(212,175,55,.4);margin-bottom:12px}
+.hero-sub{font-size:14px;color:var(--sub);letter-spacing:.05em}
+.pb{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.s{margin-bottom:48px}
+.sn{font-size:11px;letter-spacing:.3em;color:rgba(212,175,55,.6);margin-bottom:6px}
+.sh{font-family:'Noto Serif JP',serif;font-size:clamp(19px,3.5vw,25px);font-weight:900;color:var(--text);letter-spacing:.06em;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--gold-dim)}
+p{font-size:15px;color:var(--sub);line-height:1.95;margin-bottom:14px}
+p:last-child{margin-bottom:0}
+p strong{color:var(--text);font-weight:700}
+p em{font-style:normal;color:var(--gold)}
+.cb{background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.22);border-radius:10px;padding:16px 20px;margin:16px 0;position:relative}
+.cb p{font-size:14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
+.tc{background:var(--surface);border:1px solid var(--gold-dim);border-radius:10px;padding:14px}
+.tn{font-family:'Noto Serif JP',serif;font-size:17px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.tr{font-size:13px;color:var(--sub);line-height:1.75}
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+.tbl th{background:rgba(212,175,55,.1);color:var(--gold);padding:9px 12px;text-align:left;font-size:12px;letter-spacing:.08em;border-bottom:1px solid var(--gold-dim)}
+.tbl td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--sub);line-height:1.7}
+.tbl tr:last-child td{border-bottom:none}
+.g{color:var(--green);font-weight:700}
+.y{color:var(--yellow);font-weight:700}
+.r{color:var(--red);font-weight:700}
+.breadcrumb{font-size:12px;color:var(--dim);margin-bottom:24px}
+.breadcrumb a{color:var(--dim);text-decoration:none}
+.breadcrumb a:hover{color:var(--sub)}
+.breadcrumb span{margin:0 6px}
+.cta-s{text-align:center;padding:48px 20px;border-top:1px solid rgba(255,255,255,.06);background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(212,175,55,.06) 0%,transparent 70%)}
+.cta-s h2{font-family:'Noto Serif JP',serif;font-size:clamp(20px,3.5vw,28px);font-weight:900;color:var(--gold);letter-spacing:.1em;margin-bottom:12px}
+.cta-s p{max-width:440px;margin:0 auto 24px;font-size:14px}
+.btn-cta{display:inline-block;background:linear-gradient(135deg,#c9952a,var(--gold),#b8960c);color:#1a1200;font-family:'Noto Serif JP',serif;font-size:15px;font-weight:900;padding:12px 40px;border-radius:10px;text-decoration:none;letter-spacing:.18em;box-shadow:0 4px 20px rgba(212,175,55,.4);transition:all .15s}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(212,175,55,.55)}
+.article-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:20px;border-top:1px solid rgba(255,255,255,.06)}
+.art-link{color:var(--dim);text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.08);border-radius:16px;transition:all .15s}
+.art-link:hover{color:var(--sub);border-color:var(--gold-dim)}
+.art-link.cur{color:var(--gold);border-color:var(--gold-dim);background:rgba(212,175,55,.08)}
+footer{border-top:1px solid rgba(255,255,255,.06);padding:20px;text-align:center;font-size:12px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--sub)}
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-logo">牌効率道場</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">練習する</a>
+    <a href="chiitsu.html" class="nav-link">染め手道場</a>
+    <a href="guide.html" class="nav-link">牌効率とは</a>
+    <a href="about.html" class="nav-link">このサイトについて</a>
+    <a href="privacy.html" class="nav-link">プライバシー</a>
+  </div>
+  <a href="index.html" class="nav-cta">練習する →</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-n">ARTICLE 05 / 05</div>
+  <h1 class="hero-h">一向聴から<br>最強のテンパイへ</h1>
+  <div class="hero-sub">受け入れ枚数と待ちの質の両立が勝負を決める</div>
+</div>
+
+<div class="pb">
+  <div class="breadcrumb">
+    <a href="index.html">牌効率道場</a><span>›</span>
+    <a href="guide.html">牌効率とは</a><span>›</span>
+    <span style="color:var(--sub)">一向聴から最強のテンパイ形を選ぶ考え方</span>
+  </div>
+  
+    <section class="s">
+      <div class="sn">01</div>
+      <h2 class="sh">一向聴（イーシャンテン）とは</h2>
+      <p>一向聴とは<strong>「あと1枚有効牌をツモればテンパイになる状態」</strong>です。実戦では、この状態でどの牌を切るかが和了率を大きく左右します。なぜなら、1向聴には複数の「次のテンパイ形」が存在し、それぞれ有効牌の枚数と待ちの質が異なるからです。</p>
+      <p>このサイトでは「一向聴モード」として、14枚から最善の一向聴形を選ぶ練習ができます。テンパイモードより選択肢が多く、より実践に近い思考が求められます。</p>
+    </section>
+    <section class="s">
+      <div class="sn">02</div>
+      <h2 class="sh">受け入れ枚数が最重要</h2>
+      <p>1向聴における最優先事項は、<strong>「次にテンパイになれる有効牌の枚数が多い切り方を選ぶ」</strong>ことです。有効牌が多い＝テンパイになれる確率が高い＝和了に近づきやすい、という論理的な優先事項です。</p>
+      <div class="cb">
+        <p><strong>原則：</strong>同じ1向聴の手牌から切り牌を選ぶとき、テンパイになれる有効牌の枚数が最大になる切り方が基本的に最善手です。</p>
+      </div>
+      <p>たとえば有効牌が「12枚になる切り方」と「8枚になる切り方」があれば、前者を選ぶのが牌効率の基本です。</p>
+    </section>
+    <section class="s">
+      <div class="sn">03</div>
+      <h2 class="sh">「どんなテンパイになるか」も重要</h2>
+      <p>受け入れ枚数が同じ場合、次のテンパイ形の質を比較します。良いテンパイ形の条件は「待ち牌が多い・両面待ちが含まれる・高打点の可能性がある」などです。</p>
+      <table class="tbl">
+        <thead><tr><th>テンパイ形の比較</th><th>待ち枚数</th><th>評価</th></tr></thead>
+        <tbody>
+          <tr><td>両面待ち（リャンメン）</td><td class="g">最大8枚</td><td class="g">◎ 最良</td></tr>
+          <tr><td>多面待ち（サンメンなど）</td><td class="g">状況による</td><td class="g">◎〜○</td></tr>
+          <tr><td>双碰待ち（シャンポン）</td><td class="y">最大4枚</td><td class="y">○</td></tr>
+          <tr><td>嵌張待ち（カンチャン）</td><td class="y">最大4枚</td><td class="y">△</td></tr>
+          <tr><td>辺張待ち（ペンチャン）</td><td class="r">最大4枚</td><td class="r">✕ 最低</td></tr>
+        </tbody>
+      </table>
+      <p>ただし実際の牌効率練習では、まず「受け入れ枚数の最大化」を完璧に学んでから、テンパイ後の待ちの質を意識するステップに進むことをおすすめします。</p>
+    </section>
+    <section class="s">
+      <div class="sn">04</div>
+      <h2 class="sh">一向聴での典型的な判断ミス</h2>
+      <p><strong>「テンパイしている感覚」に騙される：</strong>1向聴の手牌を見て「あと1枚でテンパイだから早い」と感じ、受け入れ枚数の計算を怠るケースがあります。実際には受け入れが4枚しかない切り方より12枚ある切り方の方が3倍速くテンパイになれます。</p>
+      <p><strong>「きれいな形」を優先してしまう：</strong>手牌が見た目にすっきりした形になるからという理由で切り牌を選ぶと、受け入れ枚数で劣る場合があります。常に数値で判断する習慣をつけることが大切です。</p>
+    </section>
+    <section class="s">
+      <div class="sn">05</div>
+      <h2 class="sh">一向聴練習が実践に最も効くわけ</h2>
+      <p>テンパイモード（14枚→最善打でテンパイ）の練習も重要ですが、<strong>一向聴モードは実際の対局での局面に最も近い練習</strong>です。実戦では2〜3向聴から1向聴になった瞬間の選択が勝敗を分けることが多く、1向聴での切り牌判断を繰り返す練習が実力向上に直結します。</p>
+      <div class="cb">
+        <p><strong>このサイトの一向聴モードを使い倒そう：</strong>正解率が70%を超えてきたら実戦での牌効率判断が明らかに向上します。80%以上を目標に繰り返し練習してください。</p>
+      </div>
+    </section>
+
+</div>
+
+
+    <section class="s">
+      <div class="sn">06</div>
+      <h2 class="sh">フォームの選択：どのテンパイ形を目指すか</h2>
+      <p>1向聴の手牌からは、切る牌によって「次にどんな形でテンパイするか」が変わります。この「テンパイのフォーム」の選択が、一向聴判断の最も重要な要素です。</p>
+      <p>例えば、面子2つ＋対子2つ＋搭子1つの1向聴手牌では、「対子のどちらを雀頭にするか」によってテンパイ後の待ちが変わります。一方の対子を雀頭に固定すると他方が面子候補になり、また別の切り方では搭子が変わりテンパイの待ちが広がるかもしれません。</p>
+      <div class="cb"><p><strong>判断の手順：</strong>① まず有効牌枚数が最大になる切り牌を探す → ② 枚数が同じなら、テンパイ後の待ちの広さを比較する → ③ さらに同じなら打点（役・ドラ）を比較する。この順序で考えると整理しやすいです。</p></div>
+    </section>
+    <section class="s">
+      <div class="sn">07</div>
+      <h2 class="sh">一向聴の「完全イーシャンテン」</h2>
+      <p>受け入れが広く、どの有効牌を引いても良形でテンパイしやすい一向聴を<strong>「完全イーシャンテン（完全一向聴）」</strong>と呼ぶことがあります。手牌の柔軟性が高い、理想的な1向聴の形です。</p>
+      <p>代表的なのは、両面搭子が2つあり、さらに雀頭候補の対子もある形です。両面2つ分の受け入れに加えて対子の受け入れもあるため有効牌が多く、テンパイ時も両面待ちになりやすくなります。</p>
+      <p>一向聴の練習では、こうした形を目指す切り方が最善手になることが多いです。このサイトの一向聴モードでは、受け入れ枚数が同じ打牌どうしは「良形でテンパイできる枚数」で比較し、解析画面にその枚数も表示しています。</p>
+    </section>
+    <section class="s">
+      <div class="sn">08</div>
+      <h2 class="sh">一向聴練習の効果的な使い方</h2>
+      <p>一向聴モードでの練習を最大限活用するには、<strong>解答後の解析を丁寧に読む</strong>ことが重要です。単に「正解・不正解」を確認するだけでなく、なぜその切り牌が最善か・他の切り牌との有効牌枚数の差はいくらか・最善手の有効牌はどんな牌かを確認することで、一問から多くのことを学べます。</p>
+      <p>また「全切り牌の比較」を展開して、第2位・第3位の切り牌の有効牌枚数も確認する習慣をつけましょう。最善手と次点の差が小さい問題は「どちらでもほぼ同等」な問題であり、差が大きい問題は「ここを間違えると大きく損をする」重要問題です。</p>
+      <div class="cb"><p><strong>練習目標：</strong>一向聴モードで正解率70%を超えると、実戦での牌効率判断が確実に向上します。80%を超えると「上級者の思考に近づいている」目安です。毎日20問を1ヶ月続けることを目標に練習してみてください。</p></div>
+    </section>
+  
+<section class="cta-s">
+  <h2>学んだ知識を実践で確かめよう</h2>
+  <p>解説を読んだら、実際に手を動かして問題を解くことで定着が加速します。</p>
+  <a href="index.html" class="btn-cta">練習を始める →</a>
+</section>
+
+<div class="article-nav">
+  <a href="article-shanten.html" class="art-link">向聴数の計算</a>
+  <a href="article-tatsu.html" class="art-link">両面・嵌張・辺張</a>
+  <a href="article-consecutive.html" class="art-link">連続形の扱い方</a>
+  <a href="article-toitsu.html" class="art-link">対子が多い手牌</a>
+  <a href="article-iishanten.html" class="cur">一向聴からテンパイへ</a>
+</div>
+
+<footer>
+  <p>© 2026 牌効率道場</p>
+  <p style="margin-top:8px">
+    <a href="index.html">練習する</a>
+    <a href="chiitsu.html">染め手道場</a>
+    <a href="guide.html">牌効率とは</a>
+    <a href="about.html">このサイトについて</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </p>
+</footer>
+</body>
+</html>

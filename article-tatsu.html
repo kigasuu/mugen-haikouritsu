@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>両面・嵌張・辺張の違いと受け入れ枚数を徹底比較 | 牌効率道場</title>
+<meta name="description" content="麻雀の搭子（タアツ）の種類ごとに受け入れ枚数と優劣を解説。両面・嵌張・辺張を正しく理解して牌効率を上げる。">
+<meta name="keywords" content="麻雀,牌効率,向聴数,練習,上達">
+<meta property="og:title" content="両面・嵌張・辺張の違いと受け入れ枚数を徹底比較">
+<meta property="og:description" content="麻雀の搭子（タアツ）の種類ごとに受け入れ枚数と優劣を解説。両面・嵌張・辺張を正しく理解して牌効率を上げる。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#d4af37;--gold-dim:rgba(212,175,55,0.22);--bg:#0e1a0e;--bg2:#0a120a;--surface:rgba(255,255,255,0.03);--text:#e8dcc8;--sub:#9ca3af;--dim:#6b7280;--green:#4ade80;--red:#f87171;--yellow:#facc15}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;line-height:1.8;min-height:100vh}
+.site-nav{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);border-bottom:1px solid var(--gold-dim);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:900;color:var(--gold);text-decoration:none;letter-spacing:.1em;text-shadow:0 0 20px rgba(212,175,55,.4)}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-link{color:var(--dim);text-decoration:none;font-size:12px;padding:4px 10px;border-radius:16px;border:1px solid transparent;transition:all .15s}
+.nav-link:hover{color:var(--text);border-color:var(--gold-dim)}
+.nav-cta{background:linear-gradient(135deg,#c9952a,var(--gold));color:#1a1200;font-weight:900;font-size:12px;padding:6px 14px;border-radius:16px;text-decoration:none;letter-spacing:.08em}
+.hero{padding:60px 20px 48px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(212,175,55,.07) 0%,transparent 70%);pointer-events:none}
+.hero-n{font-size:11px;letter-spacing:.35em;color:var(--dim);margin-bottom:10px}
+.hero-h{font-family:'Noto Serif JP',serif;font-size:clamp(26px,5.5vw,42px);font-weight:900;color:var(--gold);letter-spacing:.08em;line-height:1.3;text-shadow:0 0 50px rgba(212,175,55,.4);margin-bottom:12px}
+.hero-sub{font-size:14px;color:var(--sub);letter-spacing:.05em}
+.pb{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.s{margin-bottom:48px}
+.sn{font-size:11px;letter-spacing:.3em;color:rgba(212,175,55,.6);margin-bottom:6px}
+.sh{font-family:'Noto Serif JP',serif;font-size:clamp(19px,3.5vw,25px);font-weight:900;color:var(--text);letter-spacing:.06em;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--gold-dim)}
+p{font-size:15px;color:var(--sub);line-height:1.95;margin-bottom:14px}
+p:last-child{margin-bottom:0}
+p strong{color:var(--text);font-weight:700}
+p em{font-style:normal;color:var(--gold)}
+.cb{background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.22);border-radius:10px;padding:16px 20px;margin:16px 0;position:relative}
+.cb p{font-size:14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
+.tc{background:var(--surface);border:1px solid var(--gold-dim);border-radius:10px;padding:14px}
+.tn{font-family:'Noto Serif JP',serif;font-size:17px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.tr{font-size:13px;color:var(--sub);line-height:1.75}
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+.tbl th{background:rgba(212,175,55,.1);color:var(--gold);padding:9px 12px;text-align:left;font-size:12px;letter-spacing:.08em;border-bottom:1px solid var(--gold-dim)}
+.tbl td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--sub);line-height:1.7}
+.tbl tr:last-child td{border-bottom:none}
+.g{color:var(--green);font-weight:700}
+.y{color:var(--yellow);font-weight:700}
+.r{color:var(--red);font-weight:700}
+.breadcrumb{font-size:12px;color:var(--dim);margin-bottom:24px}
+.breadcrumb a{color:var(--dim);text-decoration:none}
+.breadcrumb a:hover{color:var(--sub)}
+.breadcrumb span{margin:0 6px}
+.cta-s{text-align:center;padding:48px 20px;border-top:1px solid rgba(255,255,255,.06);background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(212,175,55,.06) 0%,transparent 70%)}
+.cta-s h2{font-family:'Noto Serif JP',serif;font-size:clamp(20px,3.5vw,28px);font-weight:900;color:var(--gold);letter-spacing:.1em;margin-bottom:12px}
+.cta-s p{max-width:440px;margin:0 auto 24px;font-size:14px}
+.btn-cta{display:inline-block;background:linear-gradient(135deg,#c9952a,var(--gold),#b8960c);color:#1a1200;font-family:'Noto Serif JP',serif;font-size:15px;font-weight:900;padding:12px 40px;border-radius:10px;text-decoration:none;letter-spacing:.18em;box-shadow:0 4px 20px rgba(212,175,55,.4);transition:all .15s}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(212,175,55,.55)}
+.article-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:20px;border-top:1px solid rgba(255,255,255,.06)}
+.art-link{color:var(--dim);text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.08);border-radius:16px;transition:all .15s}
+.art-link:hover{color:var(--sub);border-color:var(--gold-dim)}
+.art-link.cur{color:var(--gold);border-color:var(--gold-dim);background:rgba(212,175,55,.08)}
+footer{border-top:1px solid rgba(255,255,255,.06);padding:20px;text-align:center;font-size:12px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--sub)}
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-logo">牌効率道場</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">練習する</a>
+    <a href="chiitsu.html" class="nav-link">染め手道場</a>
+    <a href="guide.html" class="nav-link">牌効率とは</a>
+    <a href="about.html" class="nav-link">このサイトについて</a>
+    <a href="privacy.html" class="nav-link">プライバシー</a>
+  </div>
+  <a href="index.html" class="nav-cta">練習する →</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-n">ARTICLE 02 / 05</div>
+  <h1 class="hero-h">両面・嵌張・辺張<br>の徹底比較</h1>
+  <div class="hero-sub">搭子の種類と受け入れ枚数を正しく理解する</div>
+</div>
+
+<div class="pb">
+  <div class="breadcrumb">
+    <a href="index.html">牌効率道場</a><span>›</span>
+    <a href="guide.html">牌効率とは</a><span>›</span>
+    <span style="color:var(--sub)">両面・嵌張・辺張の違いと受け入れ枚数を徹底比較</span>
+  </div>
+  
+    <section class="s">
+      <div class="sn">01</div>
+      <h2 class="sh">搭子（タアツ）とは</h2>
+      <p>搭子（タアツ）とは、<strong>面子（3枚組）の候補となる2枚組のこと</strong>です。もう1枚特定の牌をツモることで面子が完成します。搭子には「両面」「嵌張」「辺張」の3種類があり、それぞれ受け入れ枚数が異なります。この差が牌効率の核心です。</p>
+    </section>
+    <section class="s">
+      <div class="sn">02</div>
+      <h2 class="sh">両面搭子（リャンメンタアツ）</h2>
+      <p>両面搭子は<strong>連続する2枚（例：3・4）で構成される搭子</strong>です。両端に1枚ずつ受け入れ牌があります。</p>
+      <div class="cb">
+        <p><strong>例：3・4萬</strong> → 受け入れ: 2萬（4枚）＋ 5萬（4枚）＝ <em>合計8枚</em></p>
+      </div>
+      <p>1・2の組み合わせは「1・2・3と並べる3萬」だけが受け入れられますが（辺張）、2・3、3・4、…、7・8はすべて両側に受け入れがある両面です。両面は最も受け入れが多い基本形です。</p>
+    </section>
+    <section class="s">
+      <div class="sn">03</div>
+      <h2 class="sh">嵌張搭子（カンチャンタアツ）</h2>
+      <p>嵌張搭子は<strong>1枚飛びの2枚（例：3・5）で構成される搭子</strong>です。間の1枚だけが受け入れになります。</p>
+      <div class="cb">
+        <p><strong>例：3・5筒</strong> → 受け入れ: 4筒（4枚）のみ ＝ <em>合計4枚</em></p>
+      </div>
+      <p>両面の半分の受け入れしかありません。ただし「ダブルカンチャン（1・3・5など）」は2種8枚の受け入れになり、両面と同等になります。</p>
+    </section>
+    <section class="s">
+      <div class="sn">04</div>
+      <h2 class="sh">辺張搭子（ペンチャンタアツ）</h2>
+      <p>辺張搭子は<strong>端の連続する2枚（1・2 または 8・9）で構成される搭子</strong>です。片側しか面子を作れません。</p>
+      <div class="cb">
+        <p><strong>例：1・2索</strong> → 受け入れ: 3索（4枚）のみ ＝ <em>合計4枚</em></p>
+        <p><strong>例：8・9索</strong> → 受け入れ: 7索（4枚）のみ ＝ <em>合計4枚</em></p>
+      </div>
+      <p>嵌張と同じ4枚ですが、辺張はテンパイ時に和了りにくいデメリットもあります（片側しか待てない）。孤立牌として2・8より1・9を先に切るのはこのためです。</p>
+    </section>
+    <section class="s">
+      <div class="sn">05</div>
+      <h2 class="sh">搭子の優先度まとめ</h2>
+      <table class="tbl">
+        <thead><tr><th>搭子の種類</th><th>例</th><th>受け入れ</th><th>優先度</th></tr></thead>
+        <tbody>
+          <tr><td>両面</td><td>3・4萬</td><td class="g">8枚（2種×4）</td><td class="g">◎ 最優先</td></tr>
+          <tr><td>ダブルカンチャン</td><td>1・3・5萬</td><td class="y">8枚（2種×4）</td><td class="y">◎ 両面相当</td></tr>
+          <tr><td>嵌張</td><td>3・5筒</td><td class="y">4枚（1種×4）</td><td class="y">△ 中</td></tr>
+          <tr><td>辺張</td><td>1・2索</td><td class="r">4枚（1種×4）</td><td class="r">✕ 最後</td></tr>
+        </tbody>
+      </table>
+      <p>複数の搭子を残す選択肢があるとき、<strong>両面 > ダブルカンチャン > 嵌張 > 辺張</strong>の優先順位を基本としてください。ただしすでに面子が確定している場合は別の計算が必要です。</p>
+    </section>
+
+</div>
+
+
+    <section class="s">
+      <div class="sn">06</div>
+      <h2 class="sh">搭子を「捨てる」判断</h2>
+      <p>手牌の中に搭子が5つ以上できた場合、ブロック数が上限（4つ）を超えています。この状態では必ず1つの搭子を捨てる判断が必要になります。どの搭子を捨てるかで受け入れ枚数が変わるため、正確な判断が求められます。</p>
+      <p><strong>捨てる順序の原則：</strong>辺張 → 嵌張 → 孤立対子 → 両面の順で捨てることが基本です。ただし手牌全体のバランスによって変わることもあります。牌効率の練習で繰り返すことで、この判断が自然とできるようになります。</p>
+      <div class="cb"><p><strong>重要：</strong>ブロック数の計算は「今の搭子が将来何枚の牌を受け入れられるか」ではなく「手牌全体として最大の受け入れになるか」で行います。個別に評価するのではなく、常に手牌全体を見渡すことが大切です。</p></div>
+    </section>
+    <section class="s">
+      <div class="sn">07</div>
+      <h2 class="sh">孤立牌と搭子の評価</h2>
+      <p>孤立した牌（周囲に繋がりのない1枚）は、それ単体では搭子ではありません。しかし将来ツモることで搭子になる可能性を持っています。孤立牌の価値は「どの牌と組み合わさって搭子になれるか」で変わります。</p>
+      <p><strong>中張牌（4・5・6）の孤立牌</strong>は、両側から連続する牌が来れば両面になれるため価値が高いです。<strong>端牌（1・9）の孤立牌</strong>は片側にしかつながらず（1なら2・3としか搭子にならない）価値が低く、複数の孤立牌がある場合は端牌から切るのが基本です。</p>
+      <p>孤立牌の評価は「ターツ選択」と表裏一体です。現在の搭子を残すか、孤立牌を残して将来の両面を狙うか——この判断が牌効率の核心の一つです。</p>
+    </section>
+    <section class="s">
+      <div class="sn">08</div>
+      <h2 class="sh">搭子の種類と待ちの関係</h2>
+      <p>搭子の種類はテンパイ後の待ちの種類に直結します。両面搭子が残ればリャンメン待ち（8枚）、嵌張搭子が残ればカンチャン待ち（4枚）、辺張搭子が残ればペンチャン待ち（4枚）になります。</p>
+      <p>牌効率の練習では「受け入れ枚数の最大化」を第一に学びますが、同時に「テンパイ後の待ちの質」も意識することで、より高次の判断力が身につきます。受け入れ枚数が同じなら、より広い待ちになる搭子を残すことが次のステップです。</p>
+    </section>
+  
+<section class="cta-s">
+  <h2>学んだ知識を実践で確かめよう</h2>
+  <p>解説を読んだら、実際に手を動かして問題を解くことで定着が加速します。</p>
+  <a href="index.html" class="btn-cta">練習を始める →</a>
+</section>
+
+<div class="article-nav">
+  <a href="article-shanten.html" class="art-link">向聴数の計算</a>
+  <a href="article-tatsu.html" class="cur">両面・嵌張・辺張</a>
+  <a href="article-consecutive.html" class="art-link">連続形の扱い方</a>
+  <a href="article-toitsu.html" class="art-link">対子が多い手牌</a>
+  <a href="article-iishanten.html" class="art-link">一向聴からテンパイへ</a>
+</div>
+
+<footer>
+  <p>© 2026 牌効率道場</p>
+  <p style="margin-top:8px">
+    <a href="index.html">練習する</a>
+    <a href="chiitsu.html">染め手道場</a>
+    <a href="guide.html">牌効率とは</a>
+    <a href="about.html">このサイトについて</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </p>
+</footer>
+</body>
+</html>

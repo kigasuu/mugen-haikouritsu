@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4連続形・5連続形の扱い方 | 牌効率道場</title>
+<meta name="description" content="麻雀で4連続・5連続の牌が手に来たとき、どこを切るのが最善か。受け入れ枚数の計算方法と判断基準を解説します。">
+<meta name="keywords" content="麻雀,牌効率,向聴数,練習,上達">
+<meta property="og:title" content="4連続形・5連続形の扱い方 | 牌効率道場">
+<meta property="og:description" content="麻雀で4連続・5連続の牌が手に来たとき、どこを切るのが最善か。受け入れ枚数の計算方法と判断基準を解説します。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#d4af37;--gold-dim:rgba(212,175,55,0.22);--bg:#0e1a0e;--bg2:#0a120a;--surface:rgba(255,255,255,0.03);--text:#e8dcc8;--sub:#9ca3af;--dim:#6b7280;--green:#4ade80;--red:#f87171;--yellow:#facc15}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;line-height:1.8;min-height:100vh}
+.site-nav{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);border-bottom:1px solid var(--gold-dim);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:900;color:var(--gold);text-decoration:none;letter-spacing:.1em;text-shadow:0 0 20px rgba(212,175,55,.4)}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-link{color:var(--dim);text-decoration:none;font-size:12px;padding:4px 10px;border-radius:16px;border:1px solid transparent;transition:all .15s}
+.nav-link:hover{color:var(--text);border-color:var(--gold-dim)}
+.nav-cta{background:linear-gradient(135deg,#c9952a,var(--gold));color:#1a1200;font-weight:900;font-size:12px;padding:6px 14px;border-radius:16px;text-decoration:none;letter-spacing:.08em}
+.hero{padding:60px 20px 48px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(212,175,55,.07) 0%,transparent 70%);pointer-events:none}
+.hero-n{font-size:11px;letter-spacing:.35em;color:var(--dim);margin-bottom:10px}
+.hero-h{font-family:'Noto Serif JP',serif;font-size:clamp(26px,5.5vw,42px);font-weight:900;color:var(--gold);letter-spacing:.08em;line-height:1.3;text-shadow:0 0 50px rgba(212,175,55,.4);margin-bottom:12px}
+.hero-sub{font-size:14px;color:var(--sub);letter-spacing:.05em}
+.pb{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.s{margin-bottom:48px}
+.sn{font-size:11px;letter-spacing:.3em;color:rgba(212,175,55,.6);margin-bottom:6px}
+.sh{font-family:'Noto Serif JP',serif;font-size:clamp(19px,3.5vw,25px);font-weight:900;color:var(--text);letter-spacing:.06em;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--gold-dim)}
+p{font-size:15px;color:var(--sub);line-height:1.95;margin-bottom:14px}
+p:last-child{margin-bottom:0}
+p strong{color:var(--text);font-weight:700}
+p em{font-style:normal;color:var(--gold)}
+.cb{background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.22);border-radius:10px;padding:16px 20px;margin:16px 0;position:relative}
+.cb p{font-size:14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
+.tc{background:var(--surface);border:1px solid var(--gold-dim);border-radius:10px;padding:14px}
+.tn{font-family:'Noto Serif JP',serif;font-size:17px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.tr{font-size:13px;color:var(--sub);line-height:1.75}
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+.tbl th{background:rgba(212,175,55,.1);color:var(--gold);padding:9px 12px;text-align:left;font-size:12px;letter-spacing:.08em;border-bottom:1px solid var(--gold-dim)}
+.tbl td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--sub);line-height:1.7}
+.tbl tr:last-child td{border-bottom:none}
+.g{color:var(--green);font-weight:700}
+.y{color:var(--yellow);font-weight:700}
+.r{color:var(--red);font-weight:700}
+.breadcrumb{font-size:12px;color:var(--dim);margin-bottom:24px}
+.breadcrumb a{color:var(--dim);text-decoration:none}
+.breadcrumb a:hover{color:var(--sub)}
+.breadcrumb span{margin:0 6px}
+.cta-s{text-align:center;padding:48px 20px;border-top:1px solid rgba(255,255,255,.06);background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(212,175,55,.06) 0%,transparent 70%)}
+.cta-s h2{font-family:'Noto Serif JP',serif;font-size:clamp(20px,3.5vw,28px);font-weight:900;color:var(--gold);letter-spacing:.1em;margin-bottom:12px}
+.cta-s p{max-width:440px;margin:0 auto 24px;font-size:14px}
+.btn-cta{display:inline-block;background:linear-gradient(135deg,#c9952a,var(--gold),#b8960c);color:#1a1200;font-family:'Noto Serif JP',serif;font-size:15px;font-weight:900;padding:12px 40px;border-radius:10px;text-decoration:none;letter-spacing:.18em;box-shadow:0 4px 20px rgba(212,175,55,.4);transition:all .15s}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(212,175,55,.55)}
+.article-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:20px;border-top:1px solid rgba(255,255,255,.06)}
+.art-link{color:var(--dim);text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.08);border-radius:16px;transition:all .15s}
+.art-link:hover{color:var(--sub);border-color:var(--gold-dim)}
+.art-link.cur{color:var(--gold);border-color:var(--gold-dim);background:rgba(212,175,55,.08)}
+footer{border-top:1px solid rgba(255,255,255,.06);padding:20px;text-align:center;font-size:12px;color:var(--dim)}
+footer a{color:var(--dim);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--sub)}
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-logo">牌効率道場</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">練習する</a>
+    <a href="chiitsu.html" class="nav-link">染め手道場</a>
+    <a href="guide.html" class="nav-link">牌効率とは</a>
+    <a href="about.html" class="nav-link">このサイトについて</a>
+    <a href="privacy.html" class="nav-link">プライバシー</a>
+  </div>
+  <a href="index.html" class="nav-cta">練習する →</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-n">ARTICLE 03 / 05</div>
+  <h1 class="hero-h">4連続形・5連続形<br>の扱い方</h1>
+  <div class="hero-sub">受け入れを最大化する「連続形」の扱い方</div>
+</div>
+
+<div class="pb">
+  <div class="breadcrumb">
+    <a href="index.html">牌効率道場</a><span>›</span>
+    <a href="guide.html">牌効率とは</a><span>›</span>
+    <span style="color:var(--sub)">4連続形・5連続形の扱い方</span>
+  </div>
+  
+    <section class="s">
+      <div class="sn">01</div>
+      <h2 class="sh">連続形とは</h2>
+      <p>連続形とは、<strong>数字が連続する3枚以上の牌の塊</strong>のことです。例えば「2・3・4・5萬」のように4枚連続した形を「4連続形」と呼びます。一見すると順子（面子）と余りの2枚に見えますが、どこを切るかによって受け入れ枚数が大きく変わります。</p>
+      <p>連続形は「どの牌を切ればよいか直感的に分かりにくい」ため、初中級者が最も間違えやすい形の一つです。</p>
+    </section>
+    <section class="s">
+      <div class="sn">02</div>
+      <h2 class="sh">4連続形（n・n+1・n+2・n+3）の扱い方</h2>
+      <p>代表例として「3・4・5・6萬」を考えます。この形は次のように何通りにも分けて見ることができます。</p>
+      <div class="cb">
+        <p><strong>345＋6</strong>：面子1つ＋浮き牌。6のくっつき（4・5・6・7・8）や重なり（6）を待てる。</p>
+        <p><strong>3＋456</strong>：面子1つ＋浮き牌。3のくっつき（1・2・3・4・5）を待てる。</p>
+        <p><strong>34＋56</strong>：両面2つ。2・5萬と4・7萬を待てる。</p>
+      </div>
+      <p>このように4連続形は1つの形で多くの牌を受け入れられる<em>強い形</em>です。たとえば「3456萬＋2面子＋雀頭＋浮き牌1枚」の1向聴では、萬子だけで1〜8萬の8種28枚が有効牌になります。基本的には崩さず、ほかの弱いブロック（辺張・嵌張・孤立牌）から整理します。</p>
+      <div class="cb">
+        <p><strong>端に寄るほど弱くなる：</strong>同じ条件で比べると、萬子の有効牌は「3456」が28枚、「2345」が24枚、「1234」が20枚と、端に寄るほど少なくなります。1・2を含む形は辺張側の受けが狭いためです。</p>
+      </div>
+    </section>
+    <section class="s">
+      <div class="sn">03</div>
+      <h2 class="sh">5連続形（n〜n+4）の扱い方</h2>
+      <p>5連続形（例：3・4・5・6・7萬）は「345＋67」または「34＋567」と分けられ、面子1つ＋両面になります。どちらの分け方でも受けられるため、<strong>2・5・8萬の3種</strong>で面子＋面子に進めます。最後に残ったブロックがこの形なら、2・5・8萬の三面張テンパイになります。</p>
+      <p>5連続形を見たら「面子1つ＋搭子1つ（三面張の受け）」として数えるのが基本です。5連続形の中から1枚切るとブロックが1つ減ってしまうので、ほかに余っているブロックがあればそちらを先に整理します。</p>
+    </section>
+    <section class="s">
+      <div class="sn">04</div>
+      <h2 class="sh">よくある間違いパターン</h2>
+      <table class="tbl">
+        <thead><tr><th>手牌の形</th><th>よくある誤解</th><th>実際</th></tr></thead>
+        <tbody>
+          <tr><td>3・4・5・6萬</td><td class="r">面子＋余り1枚なので、余りの端を切ってよい</td><td class="g">両面2つとしても使える強い形。ほかに弱いブロックがあればそちらを切る</td></tr>
+          <tr><td>3・4・5・6・7萬</td><td class="r">端を切っても両面が残るので損はない</td><td class="g">あと1枚（2・5・8萬）で2面子になる形。1枚切ると4枚になり、1枚引いただけでは2面子にできなくなる</td></tr>
+          <tr><td>2・3・4・5・6・7萬</td><td class="r">搭子が余っているので1枚切る</td><td class="g">234＋567（または345＋…）で2面子が完成している。崩す理由はない</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="s">
+      <div class="sn">05</div>
+      <h2 class="sh">実戦での考え方</h2>
+      <p>連続形を見たとき、<strong>「どの面子を使うか」ではなく「どの搭子を残すか」</strong>で考えることが重要です。連続形の中に複数の面子候補・搭子候補があるとき、最大の受け入れになる切り方を選ぶためには、手牌全体を見渡してブロック（面子候補）数を数えることが近道です。</p>
+      <p>このサイトの練習では、1向聴の手牌から最善打を繰り返すことで、連続形の扱い方が感覚として身につきます。</p>
+    </section>
+
+    <section class="s">
+      <div class="sn">06</div>
+      <h2 class="sh">6連続・7連続の扱い方</h2>
+      <p>6枚の連続形（例：2・3・4・5・6・7萬）は「234＋567」で<strong>2面子が完成している形</strong>です。テンパイや和了のためにこの形を崩す必要はありません。</p>
+      <p>7枚の連続形（例：2〜8萬）は「234＋567＋8」「2＋345＋678」などと分けられ、2面子＋浮き牌になります。浮き牌の部分が両端どちらにも取れるので、くっつく牌の種類が多いのが特徴です。</p>
+      <div class="cb"><p><strong>実践的なコツ：</strong>連続形が長い場合、「面子部分を決める」前に「残したい搭子はどれか」を先に考えると判断がスムーズです。残したい搭子から逆算して、使う面子を決める思考法が有効です。</p></div>
+    </section>
+    <section class="s">
+      <div class="sn">07</div>
+      <h2 class="sh">連続形に対子が混ざった場合</h2>
+      <p>例えば「3・4・4・5萬」のように、連続形の中に対子が含まれる「はさみ形」は判断が難しい形の一つです。この形は「3・4・5（面子）＋4（孤立）」「3・4（搭子）＋4・5（搭子）」「4・4（対子）＋3・5（嵌張）」など複数の解釈ができます。</p>
+      <p>はさみ形のポイントは、<strong>「対子を雀頭候補として扱うか・刻子候補として扱うか・崩すか」</strong>の判断です。手牌全体で雀頭が確保できていない場合は対子として残す価値が上がります。4枚目の受け入れを狙えるなら刻子候補として活用できます。他の部分に強い搭子があれば崩して両面などを作る方が有利な場合もあります。</p>
+      <p>このサイトの問題では、はさみ形・対子混じり連続形が高い頻度で出題されます。繰り返し解くことで正しい判断の感覚が養われます。</p>
+    </section>
+    <section class="s">
+      <div class="sn">08</div>
+      <h2 class="sh">連続形のまとめ：迷ったときの確認ポイント</h2>
+      <p>連続形の切り方で迷ったときは、以下の順で確認してみてください。</p>
+      <p><strong>① 面子がいくつ確定できるか数える</strong>：面子が確定すればその部分は固定でき、残りの搭子を評価できます。</p>
+      <p><strong>② 残る搭子の受け入れを数える</strong>：各切り方で残る搭子の受け入れ牌（山に何枚残っているか）を比較します。</p>
+      <p><strong>③ 他の手牌との組み合わせを確認する</strong>：連続形だけ見ていても最善手は決まりません。手牌全体のバランスで最終判断します。</p>
+    </section>
+  
+</div>
+
+<section class="cta-s">
+  <h2>学んだ知識を実践で確かめよう</h2>
+  <p>解説を読んだら、実際に手を動かして問題を解くことで定着が加速します。</p>
+  <a href="index.html" class="btn-cta">練習を始める →</a>
+</section>
+
+<div class="article-nav">
+  <a href="article-shanten.html" class="art-link">向聴数の計算</a>
+  <a href="article-tatsu.html" class="art-link">両面・嵌張・辺張</a>
+  <a href="article-consecutive.html" class="cur">連続形の扱い方</a>
+  <a href="article-toitsu.html" class="art-link">対子が多い手牌</a>
+  <a href="article-iishanten.html" class="art-link">一向聴からテンパイへ</a>
+</div>
+
+<footer>
+  <p>© 2026 牌効率道場</p>
+  <p style="margin-top:8px">
+    <a href="index.html">練習する</a>
+    <a href="chiitsu.html">染め手道場</a>
+    <a href="guide.html">牌効率とは</a>
+    <a href="about.html">このサイトについて</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </p>
+</footer>
+</body>
+</html>

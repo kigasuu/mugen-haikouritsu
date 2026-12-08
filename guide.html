@@ -1,63 +1,877 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>基本の心得 | 無限・牌効率道場</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sawarabi+Mincho&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牌効率とは — 麻雀の基本原則を極める | 牌効率道場</title>
+<meta name="description" content="麻雀の牌効率とは何か。状況が変わっても揺るがない「基本原則」を徹底解説。向聴数・有効牌・受け入れ枚数の考え方を図解で理解しよう。">
+<meta name="keywords" content="麻雀,牌効率,向聴数,有効牌,受け入れ,テンパイ,一向聴,基本,上達">
+<meta property="og:title" content="牌効率とは — 麻雀の基本原則を極める | 牌効率道場">
+<meta property="og:description" content="状況が変わっても揺るがない麻雀の「牌効率」基本原則を徹底解説。向聴数・有効牌・受け入れ枚数の考え方を図解で理解しよう。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mugen-haikouritsu.pages.dev/guide.html">
+<meta property="og:image" content="https://mugen-haikouritsu.pages.dev/ogp.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#d4af37;
+  --gold-dim:rgba(212,175,55,0.25);
+  --bg:#0e1a0e;
+  --bg2:#0a120a;
+  --surface:rgba(255,255,255,0.03);
+  --border:rgba(212,175,55,0.18);
+  --text:#e8dcc8;
+  --text-sub:#9ca3af;
+  --text-dim:#6b7280;
+  --green:#4ade80;
+  --red:#f87171;
+  --blue:#60a5fa;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Noto Sans JP',sans-serif;
+  line-height:1.8;
+  min-height:100vh;
+}
+
+/* ── Nav ─────────────────────────────────────── */
+.site-nav{
+  background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);
+  border-bottom:1px solid var(--gold-dim);
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  position:sticky;top:0;z-index:100;
+}
+.nav-logo{
+  font-family:'Noto Serif JP',serif;
+  font-size:20px;
+  font-weight:900;
+  color:var(--gold);
+  text-decoration:none;
+  letter-spacing:0.1em;
+  text-shadow:0 0 20px rgba(212,175,55,0.4);
+}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-link{
+  color:var(--text-dim);
+  text-decoration:none;
+  font-size:13px;
+  padding:5px 12px;
+  border-radius:20px;
+  border:1px solid transparent;
+  transition:all 0.15s;
+  letter-spacing:0.05em;
+}
+.nav-link:hover{color:var(--text);border-color:var(--gold-dim)}
+.nav-link.active{color:var(--gold);border-color:var(--gold-dim);background:rgba(212,175,55,0.08)}
+.nav-cta{
+  background:linear-gradient(135deg,#c9952a,var(--gold));
+  color:#1a1200;
+  font-weight:900;
+  font-size:13px;
+  padding:7px 18px;
+  border-radius:20px;
+  text-decoration:none;
+  letter-spacing:0.1em;
+  transition:opacity 0.15s;
+}
+.nav-cta:hover{opacity:0.85}
+
+/* ── Hero ────────────────────────────────────── */
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:80px 20px 64px;
+  text-align:center;
+}
+.hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(212,175,55,0.08) 0%, transparent 70%),
+    repeating-linear-gradient(0deg,transparent,transparent 5px,rgba(255,255,255,0.01) 5px,rgba(255,255,255,0.01) 6px);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-size:11px;
+  letter-spacing:0.4em;
+  color:var(--text-dim);
+  margin-bottom:16px;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.hero-title{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(28px,6vw,52px);
+  font-weight:900;
+  line-height:1.25;
+  letter-spacing:0.08em;
+  color:var(--gold);
+  text-shadow:0 0 60px rgba(212,175,55,0.4);
+  margin-bottom:20px;
+}
+.hero-title em{
+  font-style:normal;
+  color:var(--text);
+  opacity:0.9;
+}
+.hero-lead{
+  max-width:640px;
+  margin:0 auto 32px;
+  font-size:clamp(15px,2.5vw,18px);
+  color:var(--text-sub);
+  line-height:1.9;
+}
+.hero-lead strong{color:var(--gold);font-weight:700}
+
+/* Hero quote */
+.hero-quote{
+  display:inline-block;
+  border-left:3px solid var(--gold);
+  padding:16px 24px;
+  text-align:left;
+  margin:0 auto 40px;
+  max-width:600px;
+  background:rgba(212,175,55,0.05);
+  border-radius:0 10px 10px 0;
+}
+.hero-quote p{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(16px,3vw,22px);
+  line-height:1.7;
+  color:var(--text);
+}
+.hero-quote cite{
+  display:block;
+  font-size:12px;
+  color:var(--text-dim);
+  margin-top:8px;
+  font-style:normal;
+}
+
+/* ── Layout ──────────────────────────────────── */
+.page-body{
+  max-width:820px;
+  margin:0 auto;
+  padding:0 20px 80px;
+}
+
+/* AdSense */
+.ad-banner{
+  margin:24px 0;
+  text-align:center;
+}
+.ad-ph{
+  background:rgba(255,255,255,0.02);
+  border:1px dashed rgba(255,255,255,0.08);
+  color:var(--text-dim);
+  font-size:11px;
+  padding:12px;
+  border-radius:6px;
+  text-align:center;
+}
+
+/* ── Section ─────────────────────────────────── */
+.section{
+  margin-bottom:56px;
+}
+.section-num{
+  font-size:11px;
+  letter-spacing:0.3em;
+  color:var(--gold);
+  opacity:0.7;
+  margin-bottom:8px;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.section-title{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(20px,4vw,28px);
+  font-weight:900;
+  color:var(--text);
+  margin-bottom:6px;
+  letter-spacing:0.06em;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.section-title .accent{color:var(--gold)}
+.section-lead{
+  font-size:15px;
+  color:var(--text-sub);
+  margin-bottom:24px;
+  line-height:1.9;
+}
+
+/* Body text */
+p{
+  font-size:15px;
+  line-height:1.95;
+  color:var(--text-sub);
+  margin-bottom:18px;
+}
+p strong{color:var(--text);font-weight:700}
+p em{font-style:normal;color:var(--gold)}
+
+/* ── Callout boxes ───────────────────────────── */
+.callout{
+  border-radius:12px;
+  padding:20px 24px;
+  margin:24px 0;
+  position:relative;
+}
+.callout-key{
+  background:rgba(212,175,55,0.08);
+  border:1px solid rgba(212,175,55,0.25);
+}
+.callout-key::before{
+  content:'ポイント';
+  position:absolute;top:-10px;left:20px;
+  background:var(--bg);
+  padding:0 8px;
+  font-size:10px;
+  color:var(--gold);
+  letter-spacing:0.2em;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.callout-warn{
+  background:rgba(248,113,113,0.06);
+  border:1px solid rgba(248,113,113,0.2);
+}
+.callout-warn::before{
+  content:'注意';
+  position:absolute;top:-10px;left:20px;
+  background:var(--bg);
+  padding:0 8px;
+  font-size:10px;
+  color:var(--red);
+  letter-spacing:0.2em;
+}
+.callout-info{
+  background:rgba(96,165,250,0.06);
+  border:1px solid rgba(96,165,250,0.2);
+}
+.callout-info::before{
+  content:'知識';
+  position:absolute;top:-10px;left:20px;
+  background:var(--bg);
+  padding:0 8px;
+  font-size:10px;
+  color:var(--blue);
+  letter-spacing:0.2em;
+}
+.callout p:last-child{margin-bottom:0}
+
+/* ── Term definition ─────────────────────────── */
+.term-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:14px;
+  margin:24px 0;
+}
+.term-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+}
+.term-name{
+  font-family:'Noto Serif JP',serif;
+  font-size:18px;
+  font-weight:900;
+  color:var(--gold);
+  margin-bottom:6px;
+  letter-spacing:0.08em;
+}
+.term-ruby{
+  font-size:11px;
+  color:var(--text-dim);
+  letter-spacing:0.1em;
+  margin-bottom:10px;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.term-desc{
+  font-size:13px;
+  color:var(--text-sub);
+  line-height:1.75;
+  margin:0;
+}
+
+/* ── Hand diagram ────────────────────────────── */
+.hand-diagram{
+  background:rgba(0,0,0,0.25);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  margin:20px 0;
+  overflow-x:auto;
+}
+.diagram-label{
+  font-size:11px;
+  color:var(--text-dim);
+  letter-spacing:0.15em;
+  margin-bottom:12px;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.diagram-tiles{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.tile-d{
+  width:48px;height:66px;
+  border-radius:6px;
+  border:2px solid #c0b090;
+  background:#f5f0e8;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  box-shadow:0 3px 6px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.8);
+  flex-shrink:0;
+}
+.tile-d .n{font-family:'Noto Serif JP',serif;font-weight:900;font-size:20px;line-height:1}
+.tile-d .s{font-size:9px;font-weight:700;line-height:1.2}
+.tile-d.man .n,.tile-d.man .s{color:#c53030}
+.tile-d.pin .n,.tile-d.pin .s{color:#2b6cb0}
+.tile-d.sou .n,.tile-d.sou .s{color:#276749}
+.tile-d.highlight{border-color:var(--gold);box-shadow:0 0 12px rgba(212,175,55,0.7),0 3px 6px rgba(0,0,0,0.5)}
+.tile-d.bad{border-color:var(--red);box-shadow:0 0 10px rgba(248,113,113,0.5),0 3px 6px rgba(0,0,0,0.5)}
+.tile-d.good{border-color:var(--green);box-shadow:0 0 10px rgba(74,222,128,0.5),0 3px 6px rgba(0,0,0,0.5)}
+.tile-sep{width:14px;align-self:center;text-align:center;color:var(--text-dim);font-size:18px;flex-shrink:0}
+.diagram-note{
+  font-size:13px;
+  color:var(--text-sub);
+  line-height:1.7;
+  margin:0;
+}
+.diagram-note strong{color:var(--text)}
+.diagram-note .g{color:var(--green);font-weight:700}
+.diagram-note .r{color:var(--red);font-weight:700}
+.diagram-note .y{color:var(--gold);font-weight:700}
+
+/* ── Comparison table ────────────────────────── */
+.cmp-table{
+  width:100%;
+  border-collapse:collapse;
+  margin:20px 0;
+  font-size:14px;
+}
+.cmp-table th{
+  background:rgba(212,175,55,0.1);
+  color:var(--gold);
+  padding:10px 14px;
+  text-align:left;
+  font-weight:700;
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:12px;
+  letter-spacing:0.08em;
+  border-bottom:1px solid var(--border);
+}
+.cmp-table td{
+  padding:10px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  color:var(--text-sub);
+  vertical-align:top;
+  line-height:1.7;
+}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table .ok{color:var(--green);font-weight:700}
+.cmp-table .ng{color:var(--red);font-weight:700}
+.cmp-table .hl{color:var(--text);font-weight:700}
+
+/* ── Principle list ──────────────────────────── */
+.principle-list{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  margin:24px 0;
+}
+.principle-item{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px 20px;
+  transition:border-color 0.2s;
+}
+.principle-item:hover{border-color:rgba(212,175,55,0.35)}
+.principle-num{
+  font-family:'Noto Serif JP',serif;
+  font-size:28px;
+  font-weight:900;
+  color:var(--gold);
+  opacity:0.5;
+  line-height:1;
+  flex-shrink:0;
+  width:36px;
+  text-align:center;
+}
+.principle-body{}
+.principle-title{
+  font-family:'Noto Serif JP',serif;
+  font-size:17px;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.principle-desc{
+  font-size:14px;
+  color:var(--text-sub);
+  line-height:1.8;
+  margin:0;
+}
+
+/* ── FAQ ─────────────────────────────────────── */
+.faq-item{
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.faq-q{
+  padding:16px 20px;
+  background:var(--surface);
+  font-size:15px;
+  font-weight:700;
+  color:var(--text);
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  user-select:none;
+  transition:background 0.15s;
+}
+.faq-q:hover{background:rgba(255,255,255,0.05)}
+.faq-q::after{
+  content:'＋';
+  color:var(--gold);
+  font-size:18px;
+  flex-shrink:0;
+  transition:transform 0.2s;
+}
+.faq-item.open .faq-q::after{transform:rotate(45deg)}
+.faq-a{
+  display:none;
+  padding:0 20px 16px;
+  background:rgba(0,0,0,0.15);
+}
+.faq-a p{font-size:14px;margin:12px 0 0}
+.faq-item.open .faq-a{display:block}
+
+/* ── CTA section ─────────────────────────────── */
+.cta-section{
+  text-align:center;
+  padding:56px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.cta-section::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(212,175,55,0.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-section h2{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(22px,4vw,34px);
+  font-weight:900;
+  color:var(--gold);
+  letter-spacing:0.1em;
+  margin-bottom:16px;
+}
+.cta-section p{
+  max-width:480px;
+  margin:0 auto 32px;
+  font-size:15px;
+}
+.btn-cta{
+  display:inline-block;
+  background:linear-gradient(135deg,#c9952a,var(--gold),#b8960c);
+  color:#1a1200;
+  font-family:'Noto Serif JP',serif;
+  font-size:16px;
+  font-weight:900;
+  padding:14px 48px;
+  border-radius:10px;
+  text-decoration:none;
+  letter-spacing:0.2em;
+  box-shadow:0 4px 24px rgba(212,175,55,0.4);
+  transition:all 0.15s;
+}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(212,175,55,0.55)}
+
+/* ── Footer ──────────────────────────────────── */
+footer{
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding:20px;
+  text-align:center;
+  font-size:12px;
+  color:var(--text-dim);
+}
+footer a{color:var(--text-dim);text-decoration:none;margin:0 8px}
+footer a:hover{color:var(--text-sub)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-title,.hero-lead,.hero-quote{animation:fadeUp 0.7s ease both}
+.hero-lead{animation-delay:.15s}
+.hero-quote{animation-delay:.3s}
+</style>
 </head>
+<body>
 
-<body class="theme-green">
-    <header>
-        <div class="header-left">
-            <button id="menu-toggle" class="menu-btn">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-        <h1 class="center-title">無限・牌効率道場</h1>
-        <div class="controls">
-            <button id="theme-toggle">背景色切替</button>
-        </div>
-    </header>
+<!-- ── ナビ ── -->
+<nav class="site-nav">
+  <a href="index.html" class="nav-logo">牌効率道場</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">練習する</a>
+    <a href="chiitsu.html" class="nav-link">染め手道場</a>
+    <a href="guide.html" class="nav-link active">牌効率とは</a>
+    <a href="about.html" class="nav-link">このサイトについて</a>
+    <a href="privacy.html" class="nav-link">プライバシー</a>
+  </div>
+  <a href="index.html" class="nav-cta">今すぐ練習 →</a>
+</nav>
 
-    <nav id="side-menu" class="side-nav">
-        <div class="side-nav-header">
-            <h3>メニュー</h3>
-            <button id="menu-close" class="close-btn">&times;</button>
-        </div>
-        <ul>
-            <li><a href="index.html">道場 (練習)</a></li>
-            <li><a href="guide.html">心得 (基本)</a></li>
-            <li><a href="patterns.html">研究 (多面張)</a></li>
-            <li><a href="about.html">案内 (理念)</a></li>
-        </ul>
-    </nav>
-    <div id="menu-overlay" class="overlay"></div>
+<!-- ── ヒーロー ── -->
+<section class="hero">
+  <div class="hero-eyebrow">GUIDE — 牌効率の基礎知識</div>
+  <h1 class="hero-title">
+    状況は変わる。<br>
+    <em>原則は変わらない。</em>
+  </h1>
+  <p class="hero-lead">
+    麻雀には「状況によって正解が変わる」という側面が確かにあります。<br>
+    しかし、その判断の土台となる<strong>牌効率の基本原則</strong>は、どんな場面でも揺るぎません。<br>
+    上達の近道は、この「変わらない答え」を体に染み込ませることです。
+  </p>
+  <div class="hero-quote">
+    <p>「リーチするかどうか、鳴くかどうかは状況次第。<br>でも、どの牌を切れば<ruby>受け入れ<rt>うけいれ</rt></ruby>が最大になるかに、例外はない」</p>
+    <cite>— 牌効率道場の考え方</cite>
+  </div>
+</section>
 
-    <div class="container">
-        <article class="text-page-container">
-            <h2>最強への近道：牌効率という「唯一の正解」</h2>
-            <section>
-                <h3>麻雀の「不確定要素」と「確定要素」</h3>
-                <p>麻雀において、相手のリーチ判断や点棒状況は常に変化する「不確定要素」です。しかし、自分の手牌における「受け入れ枚数」だけは、数学的に導き出される「確定要素」です。</p>
-                <p>当道場では、場の状況に惑わされる前に、まずは「形」としての正解を0.1秒で導き出せるまで叩き込むことを目的としています。</p>
-            </section>
-            <section>
-                <h3>初心者がまず覚えるべき「5ブロック理論」</h3>
-                <p>牌効率の基本は、14枚の手牌を「4メンツ＋1雀頭」の合計5つの塊（ブロック）として捉えることです。現在自分の手にいくつブロックがあるかを確認し、余計な牌から切っていく。これが最短でテンパイへ向かう唯一のルールです。
-                </p>
-            </section>
-            <section>
-                <h3>孤立牌の優先順位</h3>
-                <p>ブロックにもならない孤立した牌を捨てる際、基本となる序列があります。一般的に、内側の牌（3〜7）は両面になりやすいため最も価値が高く、端の牌（1・9）や字牌は価値が低いとされます。</p>
-            </section>
-        </article>
+<!-- AdSense -->
+<div class="ad-banner" style="max-width:820px;margin:0 auto 24px;padding:0 20px">
+  <!--
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXX"
+       data-ad-slot="0000000001" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  -->
+</div>
+
+<div class="page-body">
+
+  <!-- ── セクション1: 牌効率とは ── -->
+  <section class="section">
+    <div class="section-num">01</div>
+    <h2 class="section-title">牌効率とは<span class="accent">何か</span></h2>
+    <p class="section-lead">麻雀において「効率よく和了に近づく」ことを数値で考える考え方です。</p>
+
+    <p>
+      牌効率（はいこうりつ）とは、<strong>「今の手牌から、最も速く和了形に近づくための切り方」を論理的に判断する考え方</strong>です。感覚や経験則ではなく、「何枚の牌を受け入れられるか」という数字をもとに最善手を導きます。
+    </p>
+    <p>
+      麻雀は1局に何十回も打牌の選択があります。1回1回の選択が「少しだけ良い」積み重ねが、長期的な勝率を大きく左右します。トッププロと一般プレイヤーの差は、この<em>「基本的な牌効率の精度」</em>にあることが多いのです。
+    </p>
+
+    <div class="callout callout-key">
+      <p><strong>牌効率を学ぶ意味：</strong>リーチ判断・鳴き判断・押し引きといった高度な判断は状況依存ですが、「テンパイに向かうための最短経路」を求める牌効率の基本は、ゲームのどんな局面でも通用する普遍的なスキルです。</p>
     </div>
-    <script src="script.js"></script>
-</body>
+  </section>
 
+  <!-- ── セクション2: 基本用語 ── -->
+  <section class="section">
+    <div class="section-num">02</div>
+    <h2 class="section-title">まず知るべき<span class="accent">3つの用語</span></h2>
+
+    <div class="term-grid">
+      <div class="term-card">
+        <div class="term-name">向聴数</div>
+        <div class="term-ruby">シャンテン数</div>
+        <p class="term-desc">和了形まであと何枚必要かを示す数字。テンパイ＝0向聴。数字が小さいほど和了に近い状態。</p>
+      </div>
+      <div class="term-card">
+        <div class="term-name">有効牌</div>
+        <div class="term-ruby">ゆうこうはい</div>
+        <p class="term-desc">ツモった瞬間に向聴数を下げる牌のこと。有効牌の種類・枚数が多いほど和了が速くなる。</p>
+      </div>
+      <div class="term-card">
+        <div class="term-name">受け入れ</div>
+        <div class="term-ruby">うけいれ</div>
+        <p class="term-desc">有効牌の総枚数のこと。「受け入れ枚数が多い＝和了に近づく確率が高い」＝効率がよい。</p>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <p><strong>具体例：</strong>13枚の手牌があるとき、有効牌が「5種18枚」より「3種10枚」の方が遅くなります。牌効率の練習とは、常に<em>「より多い受け入れ」</em>を選ぶ判断力を鍛えることです。</p>
+    </div>
+  </section>
+
+  <!-- ── セクション3: 図解 ── -->
+  <section class="section">
+    <div class="section-num">03</div>
+    <h2 class="section-title">図解で理解する<span class="accent">牌効率</span></h2>
+    <p>同じ手牌でも、どの牌を切るかで受け入れ枚数が大きく変わります。</p>
+
+    <!-- 例題1 -->
+    <div class="hand-diagram">
+      <div class="diagram-label">【例題】どちらを切るべきか？</div>
+      <div class="diagram-tiles">
+        <div class="tile-d man"><span class="n">2</span><span class="s">萬</span></div>
+        <div class="tile-d man"><span class="n">3</span><span class="s">萬</span></div>
+        <div class="tile-d man"><span class="n">5</span><span class="s">萬</span></div>
+        <div class="tile-d man"><span class="n">5</span><span class="s">萬</span></div>
+        <div class="tile-d man"><span class="n">9</span><span class="s">萬</span></div>
+        <div class="tile-sep">｜</div>
+        <div class="tile-d pin"><span class="n">3</span><span class="s">筒</span></div>
+        <div class="tile-d pin"><span class="n">5</span><span class="s">筒</span></div>
+        <div class="tile-d pin"><span class="n">7</span><span class="s">筒</span></div>
+        <div class="tile-sep">｜</div>
+        <div class="tile-d sou"><span class="n">3</span><span class="s">索</span></div>
+        <div class="tile-d sou"><span class="n">4</span><span class="s">索</span></div>
+        <div class="tile-d sou"><span class="n">5</span><span class="s">索</span></div>
+        <div class="tile-d sou"><span class="n">6</span><span class="s">索</span></div>
+        <div class="tile-d sou"><span class="n">7</span><span class="s">索</span></div>
+        <div class="tile-d sou"><span class="n">8</span><span class="s">索</span></div>
+      </div>
+      <p class="diagram-note">
+        萬子は両面（2・3）＋対子（5・5）＋孤立した9、筒子は3・5・7のダブルカンチャン、索子は2面子。現在1向聴です。<br>
+        <span class="y">切る候補：9萬 / 3筒 / 7筒</span>
+      </p>
+    </div>
+
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>切り牌</th>
+          <th>残る形</th>
+          <th>有効牌</th>
+          <th>枚数</th>
+          <th>評価</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="hl">9萬を切る</td>
+          <td>23萬・55萬 + 3・5・7筒 + 345索・678索</td>
+          <td>1・4萬（両面）, 4・6筒（ダブルカンチャン）</td>
+          <td class="ok">16枚</td>
+          <td class="ok">◎ 最善</td>
+        </tr>
+        <tr>
+          <td class="hl">3筒を切る</td>
+          <td>23萬・55萬・9萬 + 5・7筒 + 345索・678索</td>
+          <td>1・4萬（両面）, 6筒（嵌張）</td>
+          <td class="ng">12枚</td>
+          <td class="ng">△ 劣る</td>
+        </tr>
+        <tr>
+          <td class="hl">7筒を切る</td>
+          <td>23萬・55萬・9萬 + 3・5筒 + 345索・678索</td>
+          <td>1・4萬（両面）, 4筒（嵌張）</td>
+          <td class="ng">12枚</td>
+          <td class="ng">△ 劣る</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-key">
+      <p><strong>解説：</strong>9萬切りが最善です。3・5・7筒のダブルカンチャンは4筒と6筒の2種8枚を受け入れられ、両面と同じ枚数になります。筒子を1枚切って嵌張にすると4枚に減るため、どこにもつながらない<em>孤立した端牌（9萬）</em>から切るのが正解です。受け入れ枚数は、切る前の14枚に含まれる牌を除いて数えています。</p>
+    </div>
+  </section>
+
+  <!-- AdSense 中間 -->
+  <div class="ad-banner">
+    <!--
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXX"
+         data-ad-slot="0000000002" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+  </div>
+
+  <!-- ── セクション4: 変わらない原則 ── -->
+  <section class="section">
+    <div class="section-num">04</div>
+    <h2 class="section-title">状況が変わっても<span class="accent">変わらない原則</span></h2>
+    <p>「リーチかダマか」「鳴くか鳴かないか」は状況次第です。しかし次の原則は、どんな局面でも成立します。</p>
+
+    <div class="principle-list">
+      <div class="principle-item">
+        <div class="principle-num">1</div>
+        <div class="principle-body">
+          <div class="principle-title">受け入れ枚数を最大化せよ</div>
+          <p class="principle-desc">同じ向聴数になるなら、有効牌の枚数が多い方を選ぶ。受け入れ枚数が多いほど、次のツモで前に進める確率が高くなります。</p>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">2</div>
+        <div class="principle-body">
+          <div class="principle-title">向聴数を下げることを最優先する</div>
+          <p class="principle-desc">受け入れ枚数が多くても、向聴数が増える切り方は絶対にNG。まず「何向聴か」を確認してから受け入れ枚数を比べます。</p>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">3</div>
+        <div class="principle-body">
+          <div class="principle-title">孤立牌は端牌から切る</div>
+          <p class="principle-desc">1・9牌は片側にしか受け入れがありません。2・8牌、3〜7牌の順に受け入れが広がります。孤立牌を切る順番を間違えると効率が大きく落ちます。</p>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">4</div>
+        <div class="principle-body">
+          <div class="principle-title">ブロック（面子候補）は4つまで</div>
+          <p class="principle-desc">手牌で有効なブロックは最大4つ（＋雀頭）です。5つ目のブロックを作っても活用できません。どのブロックを残すかの選択が牌効率の核心です。</p>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">5</div>
+        <div class="principle-body">
+          <div class="principle-title">両面搭子 > 嵌張・辺張</div>
+          <p class="principle-desc">両面（連続する2枚）は8枚の受け入れがあります。嵌張（1枚飛び）は4枚、辺張（端の連続）は4枚。両面を残す意識が基本です。</p>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">6</div>
+        <div class="principle-body">
+          <div class="principle-title">対子（雀頭候補）は1つ確保する</div>
+          <p class="principle-desc">和了には必ず雀頭（対子）が必要です。確保できていない状態では、対子を雀頭として残す選択が有効牌数より優先される場面があります。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <p><strong>注意：</strong>「状況によって変わる」要素（点数状況・ドラ・巡目・他家の河）も、最終的な判断には影響します。ただしそれらを正しく判断するためにも、<em>まず牌効率の基本を完璧にすること</em>が前提です。応用は基礎の上にしか成り立ちません。</p>
+    </div>
+  </section>
+
+  <!-- ── セクション5: よくある間違い ── -->
+  <section class="section">
+    <div class="section-num">05</div>
+    <h2 class="section-title">初心者がやりがちな<span class="accent">間違い</span></h2>
+
+    <table class="cmp-table">
+      <thead>
+        <tr><th>よくある判断</th><th>問題点</th><th>正しい考え方</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>「対子だから大事」と残す</td>
+          <td class="ng">対子は雀頭1つで十分。余分な対子は面子候補として劣る場合がある</td>
+          <td class="ok">全体の受け入れ枚数で比較する</td>
+        </tr>
+        <tr>
+          <td>「揃いそう」で刻子狙い</td>
+          <td class="ng">刻子の受け入れは同種1枚のみ。両面は8枚と雲泥の差</td>
+          <td class="ok">刻子は面子になれば当然OK、ただし搭子として評価は低い</td>
+        </tr>
+        <tr>
+          <td>「ドラだから」と浮き牌を残す</td>
+          <td class="ng">完全孤立したドラは向聴数を維持するだけで有効牌を減らす</td>
+          <td class="ok">ドラ絡みの搭子形なら残す。孤立ドラは状況次第</td>
+        </tr>
+        <tr>
+          <td>「1枚多い」と4連続から端を切る</td>
+          <td class="ng">4連続形は2つの面子候補を持つ優秀な形。切り方で大きく差がつく</td>
+          <td class="ok">4連続から受け入れを計算して最適な1枚を切る</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── セクション6: 練習の重要性 ── -->
+  <section class="section">
+    <div class="section-num">06</div>
+    <h2 class="section-title">なぜ<span class="accent">繰り返し練習</span>が必要か</h2>
+
+    <p>
+      牌効率の原則を「知っている」ことと「対局中に即座に判断できる」ことは、まったく別のことです。実際の対局では<strong>1打あたり数秒しか考える時間がありません</strong>。
+    </p>
+    <p>
+      プロや上級者が正確な牌効率の判断を瞬時に下せるのは、何千・何万局という反復練習によって、<em>「体が覚えた」</em>からです。頭で考えるのではなく、手牌の形を見た瞬間に最善手が浮かぶ状態を目指します。
+    </p>
+
+    <div class="callout callout-key">
+      <p><strong>牌効率道場の設計思想：</strong>このサイトは「1向聴の手牌から最善の切り牌を選ぶ」練習に特化しています。問題は無限に生成され、解答後に有効牌の詳細解説を表示します。繰り返すことで、正解パターンが感覚として身についていきます。</p>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="section">
+    <div class="section-num">07</div>
+    <h2 class="section-title">よくある<span class="accent">質問</span></h2>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">牌効率を覚えれば麻雀は強くなれますか？</div>
+      <div class="faq-a"><p>牌効率は「速く和了に向かう技術」であり、麻雀強さの基盤です。ただし麻雀は和了するだけでなく、点数・守備・鳴き判断など多くの要素があります。牌効率をマスターすることは「土台を作る」ことであり、そこから応用技術を積み上げることで総合的に強くなれます。</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">通常練習に字牌が出ないのはなぜですか？</div>
+      <div class="faq-a"><p>字牌は隣り合う牌がなく、対子・刻子か孤立牌にしかなりません。数牌の搭子・面子の選択に集中できるよう、通常練習では数牌（萬子・筒子・索子）のみにしています。字牌を含む形は、染め手道場の混一色モードで練習できます。</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">テンパイモードと一向聴モードの違いは？</div>
+      <div class="faq-a"><p>テンパイモードは「14枚から1枚切ってテンパイを目指す」練習で、最善のテンパイ形の受け入れ枚数を競います。一向聴モードは「14枚から1枚切って最善の一向聴を選ぶ」練習で、次のツモでテンパイできる有効牌が最大になる形を選びます。一向聴モードの方が選択の幅が広く、より実践に近い思考が身につきます。</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">同じ向聴数なら受け入れ枚数が少なくてもいい場合はありますか？</div>
+      <div class="faq-a"><p>実戦では「ある」ことがあります。例えばリャンメン待ちより嵌張待ちでも打点（役・翻数）が大きく上がる場合、守備的観点から特定の牌を残したい場合などです。ただし牌効率の基本練習では「そういった例外を判断するための基準値」を身につけることが目的です。まず基本の最大受け入れを完璧にすることが先決です。</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">どのくらい練習すれば効果が出ますか？</div>
+      <div class="faq-a"><p>個人差はありますが、毎日20〜30問を1ヶ月続けると、多くの人が「手牌を見た瞬間に候補が浮かぶ」感覚を得られます。正解率が安定して80%を超えてきたら、実戦での牌効率判断も明らかに速くなっているはずです。</p></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <h2>原則を、感覚にする。</h2>
+  <p>頭で知っているだけでは意味がない。繰り返し解くことで、正解が「見える」ようになる。</p>
+  <a href="index.html" class="btn-cta">練習を始める →</a>
+</section>
+
+<!-- AdSense 下部 -->
+<div class="ad-banner" style="max-width:820px;margin:0 auto 24px;padding:0 20px">
+  <!--
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXX"
+       data-ad-slot="0000000003" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  -->
+</div>
+
+<footer>
+  <p>© 2026 牌効率道場</p>
+  <p style="margin-top:8px">
+    <a href="index.html">練習する</a>
+    <a href="chiitsu.html">染め手道場</a>
+    <a href="guide.html">牌効率とは</a>
+    <a href="article-shanten.html">向聴数</a>
+    <a href="article-tatsu.html">搭子の種類</a>
+    <a href="article-consecutive.html">連続形</a>
+    <a href="article-toitsu.html">対子処理</a>
+    <a href="article-iishanten.html">一向聴</a>
+    <a href="privacy.html">プライバシー</a>
+  </p>
+</footer>
+
+<script>
+function toggleFaq(el) {
+  el.parentElement.classList.toggle('open');
+}
+</script>
+
+</body>
 </html>
