@@ -56,12 +56,14 @@
   // 履歴の1件を開くURL（解答結果つき）
   function entryURL(e) {
     if (e.k === 'daily') return `index.html?d=${e.d}`;
+    if (e.k === 'flush' && e.d) return `chiitsu.html?d=${e.d}`;
     const page = e.k === 'flush' ? 'chiitsu.html' : 'index.html';
     return `${page}?q=${e.q}&m=${e.m}&c=${e.c}`;
   }
   function label(e) {
     const shan = e.m === 0 ? 'テンパイ' : '一向聴';
     if (e.k === 'daily') return `今日の1問 ${+e.d.slice(5, 7)}/${+e.d.slice(8, 10)}`;
+    if (e.k === 'flush' && e.d) return `染め手1問 ${+e.d.slice(5, 7)}/${+e.d.slice(8, 10)}`;
     if (e.k === 'flush') return `${e.f === 'honitsu' ? '混一色' : '清一色'}・${shan}`;
     return `通常・${shan}`;
   }

@@ -69,11 +69,14 @@
       if (E.shanten(c) === -1) continue; // すでに和了形の手は出さない
       if (E.bestDiscardShanten(c) !== target) continue;
       const an = E.analyze(hand, { draws });
+      // 通常練習と同じ基準：選択肢が少なすぎる・答えが明らかな問題は出さない
       const good = an.results.filter(r => r.isGood);
-      if (good.length >= 2) {
-        const vals = good.map(r => r.total);
-        if (Math.max(...vals) === Math.min(...vals)) continue;
-      }
+      if (good.length < (target === 0 ? 2 : 3)) continue;
+      const vals = good.map(r => r.total).sort((a, b) => b - a);
+      if (vals[0] === vals[vals.length - 1]) continue;      // どれを切っても同じ
+      if (vals[1] < vals[0] * 0.4) continue;                // 2番手が大差で劣る
+      const best = an.results.filter(r => r.isOptimal);
+      if (best.every(r => E.isIsolated(c, r.tile))) continue; // 浮き牌を切るだけの問題
       return { hand, suitIdx: suit, analysis: E.analyze(hand, { draws, withShape: true }) };
     }
     return null;

@@ -399,6 +399,7 @@ footer a:hover{color:#9ca3af}
       <div class="stat-item"><span class="stat-label">連続 </span><b id="s-streak" style="color:#4ade80">0</b></div>
       <div class="stat-item"><span class="stat-label">最高 </span><b id="s-best" style="color:#60a5fa">0</b></div>
     </div>
+    <button class="stats-reset" onclick="resetStats(this)" title="表示中のモード（清一色/混一色）の成績を0に戻します">成績をリセット</button>
   </div>
 </header>
 
@@ -426,6 +427,7 @@ footer a:hover{color:#9ca3af}
       <button class="toggle-btn" id="sbtn-r" onclick="setSuit(null)">ランダム</button>
     </div></span>
   </div>
+  <div class="ctrl-row"><button id="btn-daily" class="btn-daily" onclick="startDaily()">今日の染め手1問</button></div>
   <!-- 字牌コントロール（混一色時のみ表示） -->
   <div id="honor-ctrl" style="display:none">
     <div class="honor-controls">
@@ -489,6 +491,7 @@ footer a:hover{color:#9ca3af}
 <script src="js/gen-flush.js"></script>
 <script src="js/result-list.js"></script>
 <script src="js/history.js"></script>
+<script src="js/daily.js"></script>
 <script>
 'use strict';
 // ═══════════════════════════════════════════════════════════════
@@ -532,6 +535,7 @@ function setSuit(suit) {
   state.suitIdx = suit;
   state.analysis = MahjongEngine.analyze(state.hand, { draws: FlushGenerator.drawsFor(suit, state.honorMode), withShape: true });
   raisedEl = null;
+  updateURL();
   render();
 }
 
@@ -567,6 +571,7 @@ const state = {
   honorMode: 'none',      // 'none' | 'toitsu' | 'koutsu' | 'both'
   targetShan: 0,
   review: false,          // 履歴から開いた問題（成績・履歴に記録しない）
+  daily: null,            // 今日の1問のときは日付（YYYY-MM-DD）
   suitPref: loadSuitPref(), // 牌の色の指定（null=ランダム, 0=萬子, 1=筒子, 2=索子）
   stats: loadStats(),
 };
@@ -631,6 +636,10 @@ function render() {
     const s = state.suitIdx;
     const typeLabel = state.handType === 'chinitsu' ? '清一色' : '混一色';
     si.textContent = `${SUIT_KANJI[s]}（${SUIT_LABEL[s]}）${typeLabel}`;
+    if (state.daily) {
+      const st = Daily.streak(DAILY_KEY);
+      si.textContent = `今日の染め手1問（${+state.daily.slice(5, 7)}/${+state.daily.slice(8, 10)}）${typeLabel}・テンパイ` + (st ? `｜連続${st}日` : '');
+    }
     si.style.color = SUIT_COLOR[s];
     si.style.borderColor = SUIT_COLOR[s] + '60';
     si.style.background = SUIT_BG[s];
@@ -651,6 +660,13 @@ function render() {
   });
   const sbr = document.getElementById('sbtn-r');
   if (sbr) sbr.className = 'toggle-btn' + (state.suitPref === null ? ' on' : '');
+  const bd = document.getElementById('btn-daily');
+  if (bd) {
+    const done = Daily.load(DAILY_KEY)[Daily.todayJST()];
+    const st = Daily.streak(DAILY_KEY);
+    bd.className = 'btn-daily' + (state.daily ? ' on' : '');
+    bd.textContent = '今日の染め手1問' + (done ? (done.ok ? ' ⭕' : ' ❌') : '') + (st ? ` 🔥${st}日` : '');
+  }
   const hctrl = document.getElementById('honor-ctrl');
   if (hctrl) hctrl.style.display = state.handType === 'honitsu' ? 'block' : 'none';
   ['toitsu','koutsu','both'].forEach(m => {
@@ -741,8 +757,13 @@ function render() {
     html += ResultList.discardListHTML(analysis, chosen, tileHTML, state.targetShan);
     html += `</div>`;
 
-    html += `<div class="next-wrap">
-      <button class="btn-next" onclick="nextQuestion()">次の問題へ →</button>
+    html += `<div class="share-row">
+        <span class="share-label">${state.daily ? '結果をシェア' : 'この問題を出題する'}</span>
+        <button class="btn-share btn-x" onclick="shareX()">𝕏 でポスト</button>
+        <button class="btn-share" onclick="copyShareURL(this)">${TWO_STEP && navigator.share ? '共有' : 'URLをコピー'}</button>
+      </div>
+      <div class="next-wrap">
+      <button class="btn-next" onclick="nextQuestion()">${state.daily ? '通常の練習へ →' : '次の問題へ →'}</button>
     </div>`;
     if (state.review) {
       html = html.replace('<div class="next-wrap">', `<div class="review-note">履歴から表示中の問題です（成績・履歴には記録されません）
@@ -762,7 +783,12 @@ function selectTile(tid) {
   const res = state.analysis.results.find(r => r.tile === tid);
   const isOk = res?.isOptimal ?? false;
   state.chosen = tid; state.phase = 'result';
-  if (!state.review) {
+  if (state.review) {
+    // 履歴から開いた問題は記録しない
+  } else if (state.daily) {
+    Daily.save(DAILY_KEY, state.daily, { c: tid % 9, ok: isOk, n: shapeKey(state.hand) });
+    PlayHistory.add({ k: 'flush', f: 'chinitsu', d: state.daily, q: PlayHistory.encode(state.hand), m: 0, c: tid, ok: isOk, t: Date.now() });
+  } else {
     PlayHistory.add({ k: 'flush', f: state.handType, q: PlayHistory.encode(state.hand), m: state.targetShan, c: tid, ok: isOk, t: Date.now() });
     const s = curStats(); s.total++;
     if (isOk) { s.ok++; s.streak++; s.best = Math.max(s.best, s.streak); }
@@ -775,14 +801,82 @@ function selectTile(tid) {
 function nextQuestion() {
   window.scrollTo({ top: 0 });
   state.review = false;
-  try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) {}
+  state.daily = null;
   state.phase = 'loading'; state.chosen = null; state.analysis = null; state.hand = [];
   render();
   setTimeout(() => {
-    const { hand, analysis, suitIdx } = generateFlushHand();
-    state.hand = hand; state.analysis = analysis; state.suitIdx = suitIdx;
-    state.phase = 'select'; render();
+    setProblem(generateFlushHand());
+    render();
   }, 40);
+}
+
+
+// ── 成績リセット（今のモードの成績を0に。2回押しで実行） ──
+function resetStats(btn) {
+  if (btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1'; btn.textContent = 'もう一度押すとリセット';
+    setTimeout(() => { btn.dataset.armed = ''; btn.textContent = '成績をリセット'; }, 3000);
+    return;
+  }
+  const s = curStats(); s.ok = 0; s.total = 0; s.streak = 0; s.best = 0;
+  saveStats(); render();
+  btn = document.querySelector('.stats-reset');
+  if (btn) { btn.textContent = 'リセットしました'; setTimeout(() => { btn.textContent = '成績をリセット'; }, 1500); }
+}
+
+// ── 問題をセットし、アドレスバーのURLを問題のURLにする（共有用） ──
+function setProblem(p) {
+  state.hand = p.hand; state.analysis = p.analysis; state.suitIdx = p.suitIdx;
+  state.chosen = null; state.phase = 'select'; state.review = false;
+  updateURL();
+}
+function problemURL(absolute) {
+  const q = state.daily ? `?d=${state.daily}` : `?q=${PlayHistory.encode(state.hand)}&m=${state.targetShan}`;
+  return (absolute ? location.origin + location.pathname : location.pathname) + q;
+}
+function updateURL() { try { history.replaceState(null, '', problemURL(false)); } catch (e) {} }
+
+// ── 今日の染め手1問（清一色・テンパイ。全員共通、色は日付で決まる） ──
+const DAILY_KEY = 'haikouritsu-daily-flush';
+const shapeKey = hand => hand.map(t => t < 27 ? t % 9 : t).join(',');
+function startDaily(date) {
+  window.scrollTo({ top: 0 });
+  date = date || Daily.todayJST();
+  state.daily = date;
+  state.handType = 'chinitsu'; state.honorMode = 'none'; state.targetShan = 0;
+  state.phase = 'loading'; render();
+  setTimeout(() => {
+    const g = Daily.withSeed('haikouritsu-flush-daily-' + date, () => FlushGenerator.generate(0, 'none'));
+    setProblem({ hand: g.hand, analysis: g.analysis, suitIdx: g.suitIdx });
+    const rec = Daily.load(DAILY_KEY)[date];
+    if (rec && rec.n === shapeKey(state.hand)) { // 解答済みなら結果を表示
+      state.chosen = state.suitIdx * 9 + rec.c;
+      state.phase = 'result';
+    }
+    render();
+  }, 40);
+}
+
+// ── 共有 ──
+function shareText() {
+  if (state.daily) {
+    const res = state.analysis.results.find(r => r.tile === state.chosen);
+    const [, mm, dd] = state.daily.split('-');
+    const st = Daily.streak(DAILY_KEY);
+    return `牌効率道場「今日の染め手1問」（${+mm}/${+dd}）${res && res.isOptimal ? '⭕ 正解！' : '❌ 不正解…'}${st >= 2 ? `（${st}日連続）` : ''}\nあなたは解ける？ #牌効率道場 #清一色`;
+  }
+  const type = state.handType === 'chinitsu' ? '清一色' : '混一色';
+  return `この${type}、どれを切る？（${state.targetShan === 0 ? 'テンパイ' : '一向聴'}）\n#牌効率道場 #何切る`;
+}
+function shareX() {
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(problemURL(true)), '_blank', 'noopener');
+}
+function copyShareURL(btn) {
+  const url = problemURL(true);
+  const done = () => { const t = btn.textContent; btn.textContent = 'コピーしました'; setTimeout(() => btn.textContent = t, 1500); };
+  if (navigator.share && TWO_STEP) navigator.share({ text: shareText(), url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('URLをコピーしてください', url));
+  else prompt('URLをコピーしてください', url);
 }
 
 // ── 履歴（js/history.js、通常練習と共通） ──
@@ -796,6 +890,8 @@ function retryProblem() {
 // 履歴から開いたURL（?q=手牌&m=向聴&c=選んだ牌）の問題を読み込む
 function problemFromURL() {
   const sp = new URLSearchParams(location.search);
+  const d = sp.get('d');
+  if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= Daily.todayJST()) return { daily: d };
   const hand = PlayHistory.decode(sp.get('q'));
   if (!hand) return null;
   const suits = new Set(hand.filter(t => t < 27).map(t => Math.floor(t / 9)));
@@ -832,20 +928,20 @@ function setHonorMode(mode) {
   render();
   setTimeout(() => {
     const p = problemFromURL();
+    if (p && p.daily) { startDaily(p.daily); return; }
     if (p) {
       state.handType = p.honorMode === 'none' ? 'chinitsu' : 'honitsu';
       state.honorMode = p.honorMode;
       state.targetShan = p.m;
       state.hand = p.hand; state.suitIdx = p.suit;
       state.analysis = MahjongEngine.analyze(p.hand, { draws: FlushGenerator.drawsFor(p.suit, p.honorMode), withShape: true });
+      setProblem({ hand: p.hand, analysis: state.analysis, suitIdx: p.suit });
       if (p.chosen !== null) { state.chosen = p.chosen; state.phase = 'result'; state.review = true; }
-      else state.phase = 'select';
       render();
       return;
     }
-    const { hand, analysis, suitIdx } = generateFlushHand();
-    state.hand = hand; state.analysis = analysis; state.suitIdx = suitIdx;
-    state.phase = 'select'; render();
+    setProblem(generateFlushHand());
+    render();
   }, 40);
 })();
 </script>
