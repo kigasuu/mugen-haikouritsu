@@ -187,7 +187,8 @@
           const seen = c14.slice(); seen[r.tile]++;
           for (const a of r.accepted) {
             const w = bestTenpaiAfterDraw(c14, a.tile, draws, seen);
-            if (w && isGoodWait(w)) good += a.count;
+            a.good = !!(w && isGoodWait(w));
+            if (a.good) good += a.count;
           }
           r.goodCount = good;
         } else if (r.shanten === 0) {
