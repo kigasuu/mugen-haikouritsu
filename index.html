@@ -518,6 +518,15 @@ footer a:hover{color:#9ca3af}
 @media(max-width:560px){.hand-row{overflow:visible !important}}
 .cut-label{font-size:14px !important}
 @media(max-width:560px){.hand-row .honor-sep{display:none}}
+
+.btn-daily{margin-left:8px;vertical-align:top;padding:7px 16px;border-radius:24px;border:1px solid rgba(96,165,250,0.5);background:rgba(0,0,0,0.3);color:#bfdbfe;font-weight:700;font-size:15px;font-family:'Noto Serif JP',serif;letter-spacing:.06em;cursor:pointer}
+.btn-daily.on{background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#0b1a33;border-color:transparent}
+.share-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:18px}
+.share-label{font-size:14px;color:#c9c1b0;width:100%;text-align:center}
+.btn-share{padding:9px 20px;border-radius:22px;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.3);color:#e8dcc8;font-size:15px;font-weight:700;cursor:pointer}
+.btn-share:hover{border-color:#d4af37;color:#d4af37}
+.btn-x{background:#000;border-color:#444}
+@media(max-width:560px){.btn-daily{display:block;margin:8px auto 0}}
 </style>
 </head>
 <body>
@@ -571,6 +580,7 @@ footer a:hover{color:#9ca3af}
         一向聴
       </button>
     </div>
+    <button id="btn-daily" class="btn-daily" onclick="startDaily()">今日の1問</button>
     <div id="mode-desc" style="font-size:13px;color:#a7b0bb;margin-top:5px;font-family:sans-serif">
       14枚から切って最善のテンパイ形を見つける
     </div>
@@ -654,8 +664,8 @@ function shanLabel(s) {
   return `${s}向聴`;
 }
 
-function generateHand(targetShan) {
-  const g = NormalGenerator.generate(targetShan);
+function generateHand(targetShan, useRecent = true) {
+  const g = NormalGenerator.generate(targetShan, useRecent ? { recent: new Set(recentShapes) } : null);
   return {
     hand: g.hand,
     analysis: g.analysis,
@@ -684,6 +694,7 @@ const state = {
   phase:      'loading',   // 'loading' | 'select' | 'result'
   chosen:     null,
   targetShan: 0,           // 0=テンパイモード / 1=一向聴モード
+  daily:      null,        // 今日の1問のときは日付（YYYY-MM-DD）
   stats: loadStats(),
 };
 
@@ -811,9 +822,21 @@ function render() {
     btnI.style.color      = IS_TENPAI ? '#a7b0bb' : '#1a1200';
   }
   if (mDesc) {
-    mDesc.textContent = IS_TENPAI
-      ? '14枚から切って最善のテンパイ形を見つける'
-      : '14枚から切って最善の一向聴形を選ぶ（より実践的）';
+    if (state.daily) {
+      const [, mm, dd] = state.daily.split('-');
+      mDesc.textContent = `今日の1問（${+mm}月${+dd}日）— 一向聴・全員共通の問題`;
+    } else {
+      mDesc.textContent = IS_TENPAI
+        ? '14枚から切って最善のテンパイ形を見つける'
+        : '14枚から切って最善の一向聴形を選ぶ（より実践的）';
+    }
+  }
+  const btnD = document.getElementById('btn-daily');
+  if (btnD) {
+    btnD.classList.toggle('on', !!state.daily);
+    if (btnT && btnI && state.daily) { btnT.style.background = btnI.style.background = 'transparent'; btnT.style.color = btnI.style.color = '#a7b0bb'; }
+    const done = loadDaily()[todayJST()];
+    btnD.textContent = done ? (done.ok ? '今日の1問 ⭕' : '今日の1問 ❌') : '今日の1問';
   }
 
   if (state.phase === 'loading') {
@@ -1018,8 +1041,13 @@ function render() {
 
     // 次の問題へボタン
     html += `
+      <div class="share-row">
+        <span class="share-label">${state.daily ? '結果をシェア' : 'この問題を出題する'}</span>
+        <button class="btn-share btn-x" onclick="shareX()">𝕏 でポスト</button>
+        <button class="btn-share" onclick="copyShareURL(this)">${TWO_STEP && navigator.share ? '共有' : 'URLをコピー'}</button>
+      </div>
       <div class="next-wrap">
-        <button class="btn-next" onclick="nextQuestion()">次の問題へ →</button>
+        <button class="btn-next" onclick="nextQuestion()">${state.daily ? '通常の練習へ →' : '次の問題へ →'}</button>
       </div>`;
   }
 
@@ -1052,18 +1080,99 @@ function selectTile(tileId) {
   state.chosen = tileId;
   state.phase  = 'result';
 
-  // 統計更新（モード別）
-  const s = curStats();
-  s.total++;
-  if (isOk) { s.ok++; s.streak++; s.best = Math.max(s.best, s.streak); }
-  else       { s.streak = 0; }
-  saveStats();
+  if (state.daily) {
+    saveDaily(state.daily, { chosen: tileId, ok: isOk });
+  } else {
+    // 統計更新（モード別）
+    const s = curStats();
+    s.total++;
+    if (isOk) { s.ok++; s.streak++; s.best = Math.max(s.best, s.streak); }
+    else       { s.streak = 0; }
+    saveStats();
+  }
 
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// ── 問題の文字列化（天鳳の牌理と同じ書き方：35677m22345p4456s） ──
+function encodeHand(hand) {
+  let out = '';
+  for (let s = 0; s < 3; s++) {
+    const d = hand.filter(t => Math.floor(t / 9) === s).map(t => (t % 9) + 1).join('');
+    if (d) out += d + 'mps'[s];
+  }
+  return out;
+}
+function decodeHand(str) {
+  if (!/^(\d+[mps]){1,3}$/.test(str || '')) return null;
+  const hand = [];
+  for (const g of str.match(/\d+[mps]/g)) {
+    const s = 'mps'.indexOf(g.slice(-1));
+    for (const d of g.slice(0, -1)) { if (d === '0') return null; hand.push(s * 9 + (+d - 1)); }
+  }
+  hand.sort((a, b) => a - b);
+  const c = MahjongEngine.countsOf(hand);
+  if (hand.length !== 14 || c.some(v => v > 4)) return null;
+  return hand;
+}
+
+// ── 日付（日本時間）と、日付から決まる乱数 ──
+function todayJST() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+}
+function seededRandom(seedStr) {
+  let h = 1779033703 ^ seedStr.length;
+  for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  let a = h >>> 0;
+  return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// 今日の1問：日付から毎回同じ問題を作る（一向聴）
+function dailyProblem(date) {
+  const orig = Math.random;
+  Math.random = seededRandom('haikouritsu-daily-' + date);
+  try {
+    // 候補を5つ作り、選択肢が多く・2番手との差が小さい（迷いやすい）ものを選ぶ
+    let best = null, bestScore = -1;
+    for (let i = 0; i < 5; i++) {
+      const p = generateHand(1, false);
+      const vals = p.analysis.results.filter(r => r.isGood).map(r => r.total).sort((a, b) => b - a);
+      const score = (vals.length >= 4 ? 1 : 0) + vals[1] / vals[0];
+      if (score > bestScore) { best = p; bestScore = score; }
+    }
+    return best;
+  } finally { Math.random = orig; }
+}
+const DAILY_KEY = 'haikouritsu-daily';
+function loadDaily() { try { return JSON.parse(localStorage.getItem(DAILY_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function saveDaily(date, rec) {
+  try { const d = loadDaily(); d[date] = rec; localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch (e) {}
+}
+
+// ── 直近に出した形を覚えておき、同じ形が続かないようにする ──
+const recentShapes = [];
+function rememberShape(hand) {
+  recentShapes.push(NormalGenerator.signature(hand));
+  if (recentShapes.length > 60) recentShapes.shift();
+}
+
+// ── 問題をセットし、アドレスバーのURLを問題のURLにする ──
+function setProblem(p) {
+  state.hand     = p.hand;
+  state.analysis = p.analysis;
+  state.suitPats = p.suitPats || [];
+  state.chosen   = null;
+  state.phase    = 'select';
+  rememberShape(p.hand);
+  try { history.replaceState(null, '', problemURL(false)); } catch (e) {}
+}
+function problemURL(absolute) {
+  const q = state.daily ? `?d=${state.daily}` : `?q=${encodeHand(state.hand)}&m=${state.targetShan}`;
+  return (absolute ? location.origin + location.pathname : location.pathname) + q;
+}
+
 function nextQuestion() {
+  state.daily    = null;
   state.phase    = 'loading';
   state.chosen   = null;
   state.analysis = null;
@@ -1071,19 +1180,70 @@ function nextQuestion() {
   render();
 
   setTimeout(() => {
-    const { hand, analysis, suitPats } = generateHand(state.targetShan);
-    state.hand     = hand;
-    state.analysis = analysis;
-    state.suitPats = suitPats || [];
-    state.phase    = 'select';
+    setProblem(generateHand(state.targetShan));
     render();
   }, 40);
 }
 
 function switchMode(shan) {
-  if (state.targetShan === shan) return;
+  if (state.targetShan === shan && !state.daily) return;
   state.targetShan = shan;
   nextQuestion();
+}
+
+function startDaily(date) {
+  date = date || todayJST();
+  state.daily = date;
+  state.targetShan = 1;
+  state.phase = 'loading';
+  render();
+  setTimeout(() => {
+    setProblem(dailyProblem(date));
+    const rec = loadDaily()[date];
+    if (rec && state.hand.includes(rec.chosen)) { // 解答済みなら結果を表示
+      state.chosen = rec.chosen;
+      state.phase = 'result';
+    }
+    render();
+  }, 40);
+}
+
+// URLで指定された問題を開く（共有されたURL）
+function problemFromURL() {
+  const sp = new URLSearchParams(location.search);
+  const d = sp.get('d');
+  if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= todayJST()) return { daily: d };
+  const hand = decodeHand(sp.get('q'));
+  const m = sp.get('m') === '0' ? 0 : 1;
+  if (!hand) return null;
+  const c = MahjongEngine.countsOf(hand);
+  if (MahjongEngine.shanten(c) === -1 || MahjongEngine.bestDiscardShanten(c) !== m) return null;
+  return { hand, m };
+}
+
+// ── 共有 ──
+function shareText() {
+  if (state.daily) {
+    const res = state.analysis.results.find(r => r.tile === state.chosen);
+    const [, mm, dd] = state.daily.split('-');
+    return `牌効率道場「今日の1問」（${+mm}/${+dd}）${res && res.isOptimal ? '⭕ 最善手を見抜いた！' : '❌ 不正解…'}\nあなたは解ける？ #牌効率道場 #何切る`;
+  }
+  return `この何切る、どれを切る？（${state.targetShan === 0 ? 'テンパイ' : '一向聴'}）\n#牌効率道場 #何切る`;
+}
+function shareX() {
+  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(problemURL(true));
+  window.open(url, '_blank', 'noopener');
+}
+function copyShareURL(btn) {
+  const url = problemURL(true);
+  const done = () => { if (btn) { const t = btn.textContent; btn.textContent = 'コピーしました'; setTimeout(() => btn.textContent = t, 1500); } };
+  if (navigator.share && TWO_STEP) {
+    navigator.share({ text: shareText(), url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(done, () => prompt('URLをコピーしてください', url));
+  } else {
+    prompt('URLをコピーしてください', url);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1093,11 +1253,14 @@ function switchMode(shan) {
 (function init() {
   render();
   setTimeout(() => {
-    const { hand, analysis, suitPats } = generateHand(0);
-    state.hand     = hand;
-    state.analysis = analysis;
-    state.suitPats = suitPats || [];
-    state.phase    = 'select';
+    const fromURL = problemFromURL();
+    if (fromURL && fromURL.daily) { startDaily(fromURL.daily); return; }
+    if (fromURL) {
+      state.targetShan = fromURL.m;
+      setProblem({ hand: fromURL.hand, analysis: MahjongEngine.analyze(fromURL.hand, { withShape: true }), suitPats: [] });
+    } else {
+      setProblem(generateHand(0));
+    }
     render();
   }, 40);
 })();

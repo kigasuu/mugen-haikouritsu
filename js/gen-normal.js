@@ -270,12 +270,18 @@ const DISTRIBUTIONS = [
   // 色の枚数配分。group ごとに出現率を決め、その中では均等に選ぶ。
   //  three: 3色（各3枚以上） / two: 2色 / float: 1色が浮き牌1枚だけ
   const DIST_GROUPS = [
-    { w: 60, list: [[3,5,6],[4,4,6],[4,5,5],[3,4,7],[3,3,8]] },
+    // 3枚だけの色（ほぼ面子確定で考えなくてよい）は簡単になりやすいので少なめ
+    { w: 60, list: [[4,4,6],[4,4,6],[4,4,6],[4,5,5],[4,5,5],[4,5,5],[3,5,6],[3,4,7]] },
     { w: 25, list: [[7,7],[6,8],[5,9]] },
     { w: 15, list: [[1,6,7],[1,5,8],[1,4,9]] },
   ];
-  const QUAD_RATE = 0.05;      // 同じ牌4枚の手を残す割合
+  const QUAD_RATE = 0.05;
+  const SPLIT_RATE = 0.5;
+  const SPLITS = { 6: [[3, 3]], 7: [[3, 4]], 8: [[4, 4], [3, 5]], 9: [[4, 5], [3, 6]] };      // 同じ牌4枚の手を残す割合
   const ISOLATED_MARGIN = 2;   // 浮き牌を切るのが正解のとき、他の打牌との差がこの枚数以内なら出題
+  // 2番目に良い打牌の受け入れが、最善の何割以上あれば「迷う問題」とみなすか
+  const CLOSE_RATIO = { 0: 0.4, 1: 0.4 };
+  const MIN_OPTIONS = { 0: 2, 1: 3 }; // 向聴を保つ打牌が最低何種類あるか
 
   const rnd = n => Math.floor(Math.random() * n);
   function weightedPick(arr) {
@@ -297,11 +303,18 @@ const DISTRIBUTIONS = [
     const hand = [], suitPats = [];
     sizes.forEach((count, i) => {
       const s = suits[i];
-      const pat = weightedPick(SP[count]);
-      const maxV = Math.max(...pat.p);
-      const base = rnd(9 - maxV);
-      pat.p.forEach(o => hand.push(s * 9 + base + o));
-      suitPats.push({ suit: s, count, name: pat.n, cat: pat.cat });
+      // 6枚以上の色は、半分の確率で2つの形を組み合わせて作る（形のバリエーションを増やす）
+      const split = count >= 6 && Math.random() < SPLIT_RATE ? SPLITS[count][rnd(SPLITS[count].length)] : [count];
+      const names = [];
+      let cat = null;
+      for (const size of split) {
+        const pat = weightedPick(SP[size]);
+        const base = rnd(9 - Math.max(...pat.p));
+        pat.p.forEach(o => hand.push(s * 9 + base + o));
+        names.push(pat.n);
+        cat = split.length > 1 ? 'mix' : pat.cat;
+      }
+      suitPats.push({ suit: s, count, name: names.join('＋'), cat });
     });
     suitPats.sort((a, b) => a.suit - b.suit);
     return { hand: hand.sort((a, b) => a - b), suitPats };
@@ -316,10 +329,11 @@ const DISTRIBUTIONS = [
     if (E.bestDiscardShanten(c) !== target) return null;
     const an = E.analyze(hand);
     const good = an.results.filter(r => r.isGood);
-    if (good.length >= 2) {
-      const vals = good.map(r => r.total);
-      if (Math.max(...vals) - Math.min(...vals) < 2) return null; // 差がほぼない問題は除外
-    }
+    // 選択肢が少ない問題・答えが明らかな問題は除外
+    if (good.length < MIN_OPTIONS[target]) return null;
+    const vals = good.map(r => r.total).sort((a, b) => b - a);
+    if (vals[0] - vals[vals.length - 1] < 2) return null;   // どれを切ってもほぼ同じ
+    if (vals[1] < vals[0] * CLOSE_RATIO[target]) return null; // 2番手が大差で劣る
     // 浮き牌を切るだけで済む問題は除外（ターツを払う方が正解、または僅差の場合のみ残す）
     const iso = good.filter(r => E.isIsolated(c, r.tile));
     const non = good.filter(r => !E.isIsolated(c, r.tile));
@@ -351,11 +365,28 @@ const DISTRIBUTIONS = [
     return false;
   }
 
-  function generate(target) {
+  // 形の署名（色と位置を無視した形）。直近に出た形と同じ問題を避けるのに使う
+  function signature(hand) {
+    const c = E.countsOf(hand);
+    const parts = [];
+    for (let s = 0; s < 3; s++) {
+      const a = c.slice(s * 9, s * 9 + 9);
+      let i = 0, j = 8;
+      while (i < 9 && !a[i]) i++;
+      while (j >= 0 && !a[j]) j--;
+      if (i <= j) parts.push(a.slice(i, j + 1).join(''));
+    }
+    return parts.sort().join('|');
+  }
+
+  // opts.recent: 直近に出した形の署名（Set）。同じ形は出さない
+  function generate(target, opts) {
+    const recent = (opts && opts.recent) || null;
     // 先に配分のグループを決め、その中で作り直す（作りやすい配分に偏らないように）
     const group = weightedPick(DIST_GROUPS);
     for (let i = 0; i < 20000; i++) {
       const cand = buildCandidate(group);
+      if (recent && recent.has(signature(cand.hand))) continue;
       if (check(cand.hand, target)) {
         return { hand: cand.hand, suitPats: cand.suitPats, analysis: E.analyze(cand.hand, { withShape: true }) };
       }
@@ -363,7 +394,7 @@ const DISTRIBUTIONS = [
     return null;
   }
 
-  const api = { generate, buildCandidate, check, SP, DIST_GROUPS };
+  const api = { generate, buildCandidate, check, signature, SP, DIST_GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.NormalGenerator = api;
 })(typeof window !== 'undefined' ? window : globalThis);
