@@ -320,6 +320,35 @@ footer a:hover{color:#9ca3af}
 .cut-label{font-size:14px !important}
 @media(max-width:560px){.hand-row .honor-sep{display:none}}
 .ctrl-pair{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+
+/* ── 牌を表示する欄は濃い色にして牌を見やすく ── */
+.panel{background:#121b16 !important;border-color:rgba(212,175,55,0.28) !important}
+/* ── 打牌ごとの受け入れ一覧 ── */
+.dl-section{margin:4px 0 14px}
+.dl-title{font-size:16px;color:#e8dcc8;font-weight:700;margin-bottom:10px}
+.dl-sub{font-size:14px;color:#a7b0bb;font-weight:400;margin-left:4px}
+.dl-row{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.dl-row.dl-best{background:rgba(74,222,128,0.10);border:2px solid #4ade80}
+.dl-row.dl-chosen{background:rgba(245,158,11,0.10);border:2px solid #f59e0b}
+.dl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.dl-discard{display:flex;align-items:center;gap:6px}
+.dl-da{font-size:15px;color:#c9c1b0;font-weight:700}
+.dl-info{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dl-total{font-size:20px;font-weight:900;color:#e8dcc8}
+.dl-best .dl-total{color:#4ade80}
+.dl-chosen .dl-total{color:#fbbf24}
+.dl-kinds{font-size:14px;color:#a7b0bb}
+.dl-good{font-size:14px;color:#93c5fd}
+.dl-tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px}
+.dl-tag-best{background:#14532d;color:#bbf7d0}
+.dl-tag-chosen{background:#78350f;color:#fde68a}
+.dl-tiles{display:flex;flex-wrap:wrap;gap:8px 6px}
+.dl-tile{display:flex;flex-direction:column;align-items:center}
+.dl-count{font-size:13px;font-weight:700;color:#d1d5db;margin-top:3px;line-height:1}
+.dl-back-body{display:flex;flex-wrap:wrap;gap:10px;padding:10px 12px}
+.dl-back-item{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;border:1px solid transparent}
+.dl-back-item.dl-chosen{border:2px solid #f59e0b;background:rgba(245,158,11,0.10)}
+.dl-back-shan{font-size:14px;color:#f87171;font-weight:700}
 </style>
 </head>
 <body>
@@ -423,6 +452,7 @@ footer a:hover{color:#9ca3af}
 <script src="js/engine.js"></script>
 <script src="js/gen-normal.js"></script>
 <script src="js/gen-flush.js"></script>
+<script src="js/result-list.js"></script>
 <script>
 'use strict';
 // ═══════════════════════════════════════════════════════════════
@@ -722,38 +752,9 @@ function render() {
     }
     html += `</div>`;
 
-    // 有効牌一覧
-    if (dispRes) {
-      const ukeTitle = isOk ? 'あなたの有効牌' : '最善手の有効牌';
-      html += ukeGroupHTML(dispRes.accepted, ukeTitle, suitIdx, honorMode);
-    }
-
-    // 全切り牌比較
-    html += `<details class="full-cmp"><summary>全切り牌の比較を見る</summary>
-      <div class="cmp-table-body">`;
-    [...analysis.results]
-      .sort((a,b) => a.shanten-b.shanten || b.total-a.total)
-      .forEach(res => {
-        const isBest = res.isOptimal, isCh = res.tile === chosen;
-        html += `<div class="cmp-row-item ${isBest?'is-best':isCh?'is-chosen':''}">
-          <div class="tile-wrap ${isBest?'glow-green':isCh?(isOk?'glow-gold':'glow-red'):''}" style="cursor:default">
-            ${tileHTML(res.tile,{size:'sm'})}
-          </div>
-          <div class="cmp-row-stats">
-            <span style="color:${res.isGood?'#4ade80':'#f87171'};font-weight:700">${shanLabel(res.shanten)}</span>
-            <span style="color:#a7b0bb">｜</span>
-            <span style="color:#9ca3af">${res.accepted.length}種</span>
-            <span style="color:#a7b0bb">/</span>
-            <b style="color:${res.isOptimal?'#4ade80':'#c8bfb0'}">${res.total}枚</b>${res.goodCount !== null && res.goodCount !== undefined ? ` <span style="color:#9ca3af">良形${res.goodCount}枚</span>` : ''}
-          </div>
-          <div class="cmp-row-tag">
-            ${isBest&&isCh?'<span class="tag-best">★最善←選択</span>':
-              isBest?'<span class="tag-best">★最善</span>':
-              isCh?'<span class="tag-chosen-ng">←選択</span>':''}
-          </div>
-        </div>`;
-      });
-    html += `</div></details></div>`;
+    // 打牌ごとの受け入れ一覧
+    html += ResultList.discardListHTML(analysis, chosen, tileHTML, state.targetShan);
+    html += `</div>`;
 
     html += `<div class="next-wrap">
       <button class="btn-next" onclick="nextQuestion()">次の問題へ →</button>
