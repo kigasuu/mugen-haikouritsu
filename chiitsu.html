@@ -369,6 +369,7 @@ footer a:hover{color:#9ca3af}
 .dl-legend{font-size:13px;color:#c9c1b0;margin:-4px 0 12px;display:flex;align-items:center;gap:8px;line-height:1.5}
 .dl-legend-mark{flex:0 0 auto;width:16px;height:20px;border-radius:3px;outline:3px solid #60a5fa;background:#f3efe6}
 </style>
+<link rel="stylesheet" href="css/history.css">
 </head>
 <body>
 
@@ -430,6 +431,8 @@ footer a:hover{color:#9ca3af}
 <div class="page-wrap">
   <aside class="ad-side"></aside>
   <main id="app"><div id="loading">手牌を生成中...</div></main>
+  <!-- 解いた問題の履歴（通常練習と共通） -->
+  <aside id="history-panel" class="history-panel"></aside>
   <aside class="ad-side"></aside>
 </div>
 
@@ -472,6 +475,7 @@ footer a:hover{color:#9ca3af}
 <script src="js/gen-normal.js"></script>
 <script src="js/gen-flush.js"></script>
 <script src="js/result-list.js"></script>
+<script src="js/history.js"></script>
 <script>
 'use strict';
 // ═══════════════════════════════════════════════════════════════
@@ -531,6 +535,7 @@ const state = {
   handType: 'chinitsu',   // 'chinitsu' | 'honitsu'
   honorMode: 'none',      // 'none' | 'toitsu' | 'koutsu' | 'both'
   targetShan: 0,
+  review: false,          // 履歴から開いた問題（成績・履歴に記録しない）
   stats: loadStats(),
 };
 function curStats() { return state.stats[state.handType]; }
@@ -662,7 +667,7 @@ function render() {
   document.getElementById('s-best').textContent   = cs.best;
 
   if (state.phase === 'loading') {
-    app.innerHTML = '<div id="loading">手牌を生成中...</div>'; return;
+    app.innerHTML = '<div id="loading">手牌を生成中...</div>'; renderHistory(); return;
   }
 
   const { hand, analysis, phase, chosen, suitIdx, honorMode } = state;
@@ -739,9 +744,14 @@ function render() {
     html += `<div class="next-wrap">
       <button class="btn-next" onclick="nextQuestion()">次の問題へ →</button>
     </div>`;
+    if (state.review) {
+      html = html.replace('<div class="next-wrap">', `<div class="review-note">履歴から表示中の問題です（成績・履歴には記録されません）
+        <button class="btn-share" onclick="retryProblem()">もう一度解く</button></div><div class="next-wrap">`);
+    }
   }
 
   app.innerHTML = html;
+  renderHistory();
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -752,14 +762,20 @@ function selectTile(tid) {
   const res = state.analysis.results.find(r => r.tile === tid);
   const isOk = res?.isOptimal ?? false;
   state.chosen = tid; state.phase = 'result';
-  const s = curStats(); s.total++;
-  if (isOk) { s.ok++; s.streak++; s.best = Math.max(s.best, s.streak); }
-  else       { s.streak = 0; }
-  saveStats();
+  if (!state.review) {
+    PlayHistory.add({ k: 'flush', f: state.handType, q: PlayHistory.encode(state.hand), m: state.targetShan, c: tid, ok: isOk, t: Date.now() });
+    const s = curStats(); s.total++;
+    if (isOk) { s.ok++; s.streak++; s.best = Math.max(s.best, s.streak); }
+    else       { s.streak = 0; }
+    saveStats();
+  }
   render(); window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function nextQuestion() {
+  window.scrollTo({ top: 0 });
+  state.review = false;
+  try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) {}
   state.phase = 'loading'; state.chosen = null; state.analysis = null; state.hand = [];
   render();
   setTimeout(() => {
@@ -767,6 +783,32 @@ function nextQuestion() {
     state.hand = hand; state.analysis = analysis; state.suitIdx = suitIdx;
     state.phase = 'select'; render();
   }, 40);
+}
+
+// ── 履歴（js/history.js、通常練習と共通） ──
+function renderHistory() {
+  PlayHistory.render('history-panel', state.hand.length && state.phase !== 'loading' ? PlayHistory.encode(state.hand) : '');
+}
+function retryProblem() {
+  state.chosen = null; state.phase = 'select'; state.review = true;
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// 履歴から開いたURL（?q=手牌&m=向聴&c=選んだ牌）の問題を読み込む
+function problemFromURL() {
+  const sp = new URLSearchParams(location.search);
+  const hand = PlayHistory.decode(sp.get('q'));
+  if (!hand) return null;
+  const suits = new Set(hand.filter(t => t < 27).map(t => Math.floor(t / 9)));
+  if (suits.size !== 1) return null;
+  const suit = [...suits][0];
+  const honors = hand.filter(t => t >= 27);
+  const m = sp.get('m') === '1' ? 1 : 0;
+  const c = MahjongEngine.countsOf(hand);
+  if (MahjongEngine.shanten(c) === -1 || MahjongEngine.bestDiscardShanten(c) !== m) return null;
+  const hc = c.slice(27).filter(v => v > 0);
+  const honorMode = !honors.length ? 'none' : hc.length >= 2 ? 'both' : hc[0] >= 3 ? 'koutsu' : 'toitsu';
+  const chosen = sp.get('c') !== null ? +sp.get('c') : null;
+  return { hand, suit, m, honorMode, chosen: hand.includes(chosen) ? chosen : null };
 }
 
 function setHandType(type) {
@@ -789,6 +831,18 @@ function setHonorMode(mode) {
 (function init() {
   render();
   setTimeout(() => {
+    const p = problemFromURL();
+    if (p) {
+      state.handType = p.honorMode === 'none' ? 'chinitsu' : 'honitsu';
+      state.honorMode = p.honorMode;
+      state.targetShan = p.m;
+      state.hand = p.hand; state.suitIdx = p.suit;
+      state.analysis = MahjongEngine.analyze(p.hand, { draws: FlushGenerator.drawsFor(p.suit, p.honorMode), withShape: true });
+      if (p.chosen !== null) { state.chosen = p.chosen; state.phase = 'result'; state.review = true; }
+      else state.phase = 'select';
+      render();
+      return;
+    }
     const { hand, analysis, suitIdx } = generateFlushHand();
     state.hand = hand; state.analysis = analysis; state.suitIdx = suitIdx;
     state.phase = 'select'; render();

@@ -1,0 +1,24 @@
+/* 解いた問題の履歴（通常練習・染め手道場で共通） */
+/* 練習画面は常に画面中央。履歴は広い画面では右端に固定、それ以外は問題の下に表示 */
+.page-wrap{max-width:1200px !important;flex-wrap:wrap}
+.page-wrap>main{flex:1 1 100%}
+.history-panel{flex:1 1 100%;max-width:1000px;margin:12px auto 0;background:#121b16;border:1px solid rgba(212,175,55,0.28);border-radius:14px;padding:4px 10px 10px}
+@media(min-width:1660px){
+  .history-panel{position:fixed;right:16px;top:72px;width:290px;max-height:calc(100vh - 90px);overflow:auto;margin:0;z-index:5}
+}
+.hist-details>summary{font-size:15px;color:#e8dcc8;font-weight:700;padding:10px 4px;cursor:pointer}
+.hist-count{font-size:13px;color:#a7b0bb;font-weight:400;margin-left:6px}
+.hist-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:6px}
+@media(min-width:1660px){.hist-list{display:flex;flex-direction:column}}
+.hist-item{display:flex;align-items:center;gap:6px;text-decoration:none;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px 8px;color:inherit}
+.hist-item:hover{border-color:#d4af37}
+.hist-current{border-color:#d4af37;background:rgba(212,175,55,0.10)}
+.hist-mark{font-size:16px;flex:0 0 20px;text-align:center}
+.hist-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hist-label{font-size:13px;color:#c9c1b0}
+.hist-tiles{display:flex;gap:1px;flex-wrap:nowrap;overflow:hidden}
+.hist-tiles img{width:15px;height:20px;border-radius:2px}
+.hist-empty{font-size:13px;color:#a7b0bb;padding:8px 4px;line-height:1.6}
+.hist-clear{margin-top:10px;width:100%;background:transparent;border:1px solid rgba(248,113,113,0.4);color:#fca5a5;border-radius:8px;padding:6px;font-size:13px;cursor:pointer}
+.review-note{text-align:center;font-size:14px;color:#c9c1b0;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.review-note .btn-share{padding:9px 20px;border-radius:22px;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.3);color:#e8dcc8;font-size:15px;font-weight:700;cursor:pointer}

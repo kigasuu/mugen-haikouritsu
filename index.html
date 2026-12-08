@@ -576,31 +576,8 @@ footer a:hover{color:#9ca3af}
 .dl-legend{font-size:13px;color:#c9c1b0;margin:-4px 0 12px;display:flex;align-items:center;gap:8px;line-height:1.5}
 .dl-legend-mark{flex:0 0 auto;width:16px;height:20px;border-radius:3px;outline:3px solid #60a5fa;background:#f3efe6}
 
-/* 履歴パネル */
-.page-wrap{max-width:1340px !important}
-.history-panel{flex:0 0 290px;align-self:flex-start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:#121b16;border:1px solid rgba(212,175,55,0.28);border-radius:14px;padding:4px 10px 10px;margin-top:0}
-.hist-details>summary{font-size:15px;color:#e8dcc8;font-weight:700;padding:10px 4px;list-style-position:inside}
-.hist-count{font-size:13px;color:#a7b0bb;font-weight:400;margin-left:6px}
-.hist-list{display:flex;flex-direction:column;gap:6px}
-.hist-item{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:6px 8px;cursor:pointer;color:inherit}
-.hist-item:hover{border-color:#d4af37}
-.hist-current{border-color:#d4af37;background:rgba(212,175,55,0.10)}
-.hist-mark{font-size:16px;flex:0 0 auto}
-.hist-body{display:flex;flex-direction:column;gap:3px;min-width:0}
-.hist-label{font-size:13px;color:#c9c1b0}
-.hist-tiles{display:flex;gap:1px}
-.hist-tiles img{width:15px;height:20px;border-radius:2px}
-.hist-tiles{flex-wrap:nowrap;overflow:hidden}
-.hist-mark{width:20px;text-align:center}
-.hist-empty{font-size:13px;color:#a7b0bb;padding:8px 4px;line-height:1.6}
-.hist-clear{margin-top:10px;width:100%;background:transparent;border:1px solid rgba(248,113,113,0.4);color:#fca5a5;border-radius:8px;padding:6px;font-size:13px;cursor:pointer}
-.review-note{text-align:center;font-size:14px;color:#c9c1b0;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
-@media(max-width:1100px){
-  .page-wrap{flex-wrap:wrap}
-  .history-panel{flex:1 1 100%;position:static;max-height:none;margin-top:12px}
-  .hist-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-}
 </style>
+<link rel="stylesheet" href="css/history.css">
 </head>
 <body>
 
@@ -723,6 +700,7 @@ footer a:hover{color:#9ca3af}
 <script src="js/engine.js"></script>
 <script src="js/gen-normal.js"></script>
 <script src="js/result-list.js"></script>
+<script src="js/history.js"></script>
 <script>
 'use strict';
 // 計算は js/engine.js、問題生成は js/gen-normal.js を使う
@@ -1060,9 +1038,9 @@ function selectTile(tileId) {
     // 履歴から開いた問題は成績・履歴に記録しない
   } else if (state.daily) {
     saveDaily(state.daily, { chosen: tileId, ok: isOk });
-    addHistory({ q: encodeHand(state.hand), m: 1, d: state.daily, c: tileId, ok: isOk, t: Date.now() });
+    PlayHistory.add({ k: 'daily', q: encodeHand(state.hand), m: 1, d: state.daily, c: tileId, ok: isOk, t: Date.now() });
   } else {
-    addHistory({ q: encodeHand(state.hand), m: state.targetShan, d: null, c: tileId, ok: isOk, t: Date.now() });
+    PlayHistory.add({ k: 'normal', q: encodeHand(state.hand), m: state.targetShan, c: tileId, ok: isOk, t: Date.now() });
     // 統計更新（モード別）
     const s = curStats();
     s.total++;
@@ -1137,38 +1115,9 @@ function rememberShape(hand) {
 }
 
 
-// ── 解いた問題の履歴（このブラウザに最大100件） ──
-const HISTORY_KEY = 'haikouritsu-history-normal';
-const HISTORY_MAX = 100;
-function loadHistory() {
-  try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; }
-}
-function saveHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, HISTORY_MAX))); } catch (e) {} }
-function addHistory(entry) { const h = loadHistory(); h.unshift(entry); saveHistory(h); }
-function clearHistory() {
-  if (!confirmClear()) return;
-  saveHistory([]); renderHistory();
-}
-function confirmClear() {
-  const el = document.getElementById('hist-clear');
-  if (el && el.dataset.armed !== '1') { el.dataset.armed = '1'; el.textContent = 'もう一度押すと消去'; setTimeout(() => { if (el) { el.dataset.armed = ''; el.textContent = '履歴を消す'; } }, 3000); return false; }
-  return true;
-}
-
-function openHistory(i) {
-  const e = loadHistory()[i];
-  if (!e) return;
-  if (e.d) { startDaily(e.d); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  const hand = decodeHand(e.q);
-  if (!hand) return;
-  state.daily = null;
-  state.targetShan = e.m;
-  setProblem({ hand, analysis: MahjongEngine.analyze(hand, { withShape: true }), suitPats: [] });
-  state.chosen = e.c;
-  state.phase = 'result';
-  state.review = true;
-  render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+// ── 解いた問題の履歴（js/history.js、染め手道場と共通） ──
+function renderHistory() {
+  PlayHistory.render('history-panel', state.hand.length && state.phase !== 'loading' ? encodeHand(state.hand) : '');
 }
 function retryProblem() {
   state.chosen = null;
@@ -1176,36 +1125,6 @@ function retryProblem() {
   state.review = true;
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function miniTiles(q) {
-  const hand = decodeHand(q);
-  if (!hand) return '';
-  return hand.map(t => `<img src="img/${(t % 9) + 1}${SUIT_FILE[Math.floor(t / 9)]}.png" alt="">`).join('');
-}
-function renderHistory() {
-  const box = document.getElementById('history-panel');
-  if (!box) return;
-  const h = loadHistory();
-  const wide = window.innerWidth > 1100;
-  const open = state.histOpen === null ? wide : state.histOpen;
-  const curQ = state.hand.length ? encodeHand(state.hand) : '';
-  let list = '';
-  h.forEach((e, i) => {
-    const label = e.d ? `今日の1問 ${+e.d.slice(5, 7)}/${+e.d.slice(8, 10)}` : (e.m === 0 ? 'テンパイ' : '一向聴');
-    const cur = e.q === curQ && state.phase !== 'loading' ? ' hist-current' : '';
-    list += `<button class="hist-item${cur}" onclick="openHistory(${i})">
-      <span class="hist-mark ${e.ok ? 'ok' : 'ng'}">${e.ok ? '⭕' : '❌'}</span>
-      <span class="hist-body"><span class="hist-label">${label}</span><span class="hist-tiles">${miniTiles(e.q)}</span></span>
-    </button>`;
-  });
-  if (!list) list = '<div class="hist-empty">解いた問題がここに残ります。<br>押すとその問題に戻れます。</div>';
-  const ok = h.filter(e => e.ok).length;
-  box.innerHTML = `<details class="hist-details" ${open ? 'open' : ''} ontoggle="state.histOpen=this.open">
-    <summary>これまでの問題 <span class="hist-count">${h.length}問・正解${ok}</span></summary>
-    <div class="hist-list">${list}</div>
-    ${h.length ? '<button id="hist-clear" class="hist-clear" onclick="clearHistory()">履歴を消す</button>' : ''}
-  </details>`;
 }
 
 // ── 問題をセットし、アドレスバーのURLを問題のURLにする ──
@@ -1225,6 +1144,7 @@ function problemURL(absolute) {
 }
 
 function nextQuestion() {
+  window.scrollTo({ top: 0 });
   state.daily    = null;
   state.phase    = 'loading';
   state.chosen   = null;
@@ -1245,6 +1165,7 @@ function switchMode(shan) {
 }
 
 function startDaily(date) {
+  window.scrollTo({ top: 0 });
   date = date || todayJST();
   state.daily = date;
   state.targetShan = 1;
@@ -1271,7 +1192,8 @@ function problemFromURL() {
   if (!hand) return null;
   const c = MahjongEngine.countsOf(hand);
   if (MahjongEngine.shanten(c) === -1 || MahjongEngine.bestDiscardShanten(c) !== m) return null;
-  return { hand, m };
+  const chosen = sp.get('c') !== null ? +sp.get('c') : null;
+  return { hand, m, chosen: hand.includes(chosen) ? chosen : null };
 }
 
 // ── 共有 ──
@@ -1311,6 +1233,11 @@ function copyShareURL(btn) {
     if (fromURL) {
       state.targetShan = fromURL.m;
       setProblem({ hand: fromURL.hand, analysis: MahjongEngine.analyze(fromURL.hand, { withShape: true }), suitPats: [] });
+      if (fromURL.chosen !== null) { // 履歴から開いた：解答結果を表示（成績には記録しない）
+        state.chosen = fromURL.chosen;
+        state.phase = 'result';
+        state.review = true;
+      }
     } else {
       setProblem(generateHand(0));
     }
