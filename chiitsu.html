@@ -368,6 +368,7 @@ footer a:hover{color:#9ca3af}
 .dl-tile-good .dl-count{color:#93c5fd}
 .dl-legend{font-size:13px;color:#c9c1b0;margin:-4px 0 12px;display:flex;align-items:center;gap:8px;line-height:1.5}
 .dl-legend-mark{flex:0 0 auto;width:16px;height:20px;border-radius:3px;outline:3px solid #60a5fa;background:#f3efe6}
+.ctrl-row+.ctrl-row{margin-top:8px}
 </style>
 <link rel="stylesheet" href="css/history.css">
 </head>
@@ -411,6 +412,15 @@ footer a:hover{color:#9ca3af}
     <div class="toggle-group">
       <button class="toggle-btn on" id="btn-tenpai" onclick="setShan(0)">テンパイ</button>
       <button class="toggle-btn" id="btn-ichi" onclick="setShan(1)">一向聴</button>
+    </div></span>
+  </div>
+  <div class="ctrl-row">
+    <span class="ctrl-pair"><span class="ctrl-label">牌の色</span>
+    <div class="toggle-group">
+      <button class="toggle-btn" id="sbtn-0" onclick="setSuit(0)">萬子</button>
+      <button class="toggle-btn" id="sbtn-1" onclick="setSuit(1)">筒子</button>
+      <button class="toggle-btn" id="sbtn-2" onclick="setSuit(2)">索子</button>
+      <button class="toggle-btn" id="sbtn-r" onclick="setSuit(null)">ランダム</button>
     </div></span>
   </div>
   <!-- 字牌コントロール（混一色時のみ表示） -->
@@ -504,8 +514,26 @@ function shanLabel(s) {
 }
 
 // 計算は js/engine.js、問題生成は js/gen-flush.js を使う
+const SUIT_PREF_KEY = 'haikouritsu-flush-suit';
+function loadSuitPref() {
+  try { const v = localStorage.getItem(SUIT_PREF_KEY); return v === null || v === '' ? null : +v; } catch (e) { return null; }
+}
+// 牌の色を変える：今の問題はそのまま、色だけ入れ替える（次の問題からもその色）
+function setSuit(suit) {
+  state.suitPref = suit;
+  try { localStorage.setItem(SUIT_PREF_KEY, suit === null ? '' : String(suit)); } catch (e) {}
+  if (suit === null || state.phase === 'loading' || !state.hand.length) { render(); return; }
+  const move = t => t < 27 ? suit * 9 + (t % 9) : t;
+  state.hand = state.hand.map(move).sort((a, b) => a - b);
+  if (state.chosen !== null) state.chosen = move(state.chosen);
+  state.suitIdx = suit;
+  state.analysis = MahjongEngine.analyze(state.hand, { draws: FlushGenerator.drawsFor(suit, state.honorMode), withShape: true });
+  raisedEl = null;
+  render();
+}
+
 function generateFlushHand() {
-  const g = FlushGenerator.generate(state.targetShan, state.honorMode);
+  const g = FlushGenerator.generate(state.targetShan, state.honorMode, state.suitPref);
   return { hand: g.hand, analysis: g.analysis, suitIdx: g.suitIdx };
 }
 
@@ -536,6 +564,7 @@ const state = {
   honorMode: 'none',      // 'none' | 'toitsu' | 'koutsu' | 'both'
   targetShan: 0,
   review: false,          // 履歴から開いた問題（成績・履歴に記録しない）
+  suitPref: loadSuitPref(), // 牌の色の指定（null=ランダム, 0=萬子, 1=筒子, 2=索子）
   stats: loadStats(),
 };
 function curStats() { return state.stats[state.handType]; }
@@ -651,6 +680,12 @@ function render() {
     const b = document.getElementById(`btn-${t}`);
     if (b) b.className = 'toggle-btn' + (state.targetShan === i ? ' on' : '');
   });
+  [0, 1, 2].forEach(i => {
+    const b = document.getElementById(`sbtn-${i}`);
+    if (b) b.className = 'toggle-btn' + (state.suitPref === i ? ' on' : '');
+  });
+  const sbr = document.getElementById('sbtn-r');
+  if (sbr) sbr.className = 'toggle-btn' + (state.suitPref === null ? ' on' : '');
   const hctrl = document.getElementById('honor-ctrl');
   if (hctrl) hctrl.style.display = state.handType === 'honitsu' ? 'block' : 'none';
   ['toitsu','koutsu','both'].forEach(m => {

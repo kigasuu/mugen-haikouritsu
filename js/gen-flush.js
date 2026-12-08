@@ -57,8 +57,9 @@
     return d;
   }
 
-  function generate(target, mode) {
-    const suit = rnd(3);
+  // suit: 0=萬子 1=筒子 2=索子（省略時はランダム）
+  function generate(target, mode, suit) {
+    if (suit !== 0 && suit !== 1 && suit !== 2) suit = rnd(3);
     const draws = drawsFor(suit, mode);
     for (let i = 0; i < 20000; i++) {
       const hand = buildCandidate(suit, mode);
