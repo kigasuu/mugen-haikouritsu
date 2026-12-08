@@ -508,6 +508,16 @@ footer a:hover{color:#9ca3af}
 @media(max-width:480px){.panel{padding:12px 6px}.page-wrap{padding:0 6px}}
 .cmp-label{margin-bottom:18px!important}
 .page-wrap>main{max-width:1000px;margin-left:auto;margin-right:auto}
+
+/* 選択中（スマホの1回目のタップ）の牌 */
+.tile-raised .tile{transform:translateY(-12px);border-color:#d4af37;box-shadow:0 0 14px rgba(212,175,55,0.65),0 12px 18px rgba(0,0,0,0.5)}
+.tile-raised .cut-label{color:#d4af37 !important}
+.phase-hint{font-size:17px !important;letter-spacing:.06em !important;color:#e4dccb !important;margin-bottom:10px !important}
+.select-hint{text-align:center;font-size:15px;color:#c9c1b0;margin-top:2px}
+.hand-row{padding-top:16px !important;padding-bottom:8px !important}
+@media(max-width:560px){.hand-row{overflow:visible !important}}
+.cut-label{font-size:14px !important}
+@media(max-width:560px){.hand-row .honor-sep{display:none}}
 </style>
 </head>
 <body>
@@ -762,6 +772,28 @@ function ukeGroupHTML(accepted, title) {
 //  メインレンダリング
 // ═══════════════════════════════════════════════════════════════
 
+
+// ── スマホ：1回目のタップで牌を浮かせ、2回目のタップで切る（PCはクリック1回で切る） ──
+const TWO_STEP = window.matchMedia('(hover: none)').matches;
+let raisedEl = null;
+function tapTile(el, tid) {
+  if (state.phase !== 'select') return;
+  if (raisedEl && !document.body.contains(raisedEl)) raisedEl = null;
+  if (TWO_STEP && raisedEl !== el) {
+    if (raisedEl) raisedEl.classList.remove('tile-raised');
+    raisedEl = el;
+    el.classList.add('tile-raised');
+    const h = document.getElementById('select-hint');
+    if (h) h.textContent = 'もう一度タップすると切ります（別の牌をタップで選び直し）';
+    return;
+  }
+  raisedEl = null;
+  selectTile(tid);
+}
+function selectHintText() {
+  return TWO_STEP ? '牌をタップして選び、もう一度タップで切る' : '切る牌をクリックしてください';
+}
+
 function render() {
   const app = document.getElementById('app');
 
@@ -800,8 +832,8 @@ function render() {
   html += `<div class="panel">`;
 
   const modeLabel = state.targetShan === 0
-    ? '▼ 最善のテンパイへ — 切る牌を選んでください ▼'
-    : '▼ 最善の一向聴へ — 切る牌を選んでください ▼';
+    ? 'テンパイが取れる最善の打牌は？'
+    : '一向聴を保つ最善の打牌は？';
   if (isSelect) {
     html += `<div class="phase-hint">${modeLabel}</div>`;
   } else {
@@ -822,7 +854,7 @@ function render() {
 
     html += `<div class="${wrapClass}"
                   tabindex="${isSelect ? 0 : -1}"
-                  onclick="${isSelect ? `selectTile(${tid})` : ''}"
+                  onclick="${isSelect ? `tapTile(this, ${tid})` : ''}"
                   onkeydown="${isSelect ? `if(event.key==='Enter'||event.key===' ')selectTile(${tid})` : ''}">
       ${tileHTML(tid)}
       ${isSelect ? `<div class="cut-label">切</div>` : ''}
@@ -831,8 +863,7 @@ function render() {
   html += `</div>`;
 
   if (isSelect) {
-    html += `<div style="text-align:center;font-size:13px;color:#9aa4af;margin-top:-6px">
-      14枚の手牌 — クリックして切る牌を選択</div>`;
+    html += `<div id="select-hint" class="select-hint">${selectHintText()}</div>`;
   }
 
   html += `</div>`; // end panel

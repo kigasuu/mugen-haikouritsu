@@ -309,6 +309,17 @@ footer a:hover{color:#9ca3af}
 @media(max-width:480px){.panel{padding:12px 6px}.page-wrap{padding:0 6px}}
 .cmp-label{margin-bottom:18px!important}
 .page-wrap>main{max-width:1000px;margin-left:auto;margin-right:auto}
+
+/* 選択中（スマホの1回目のタップ）の牌 */
+.tile-raised .tile{transform:translateY(-12px);border-color:#d4af37;box-shadow:0 0 14px rgba(212,175,55,0.65),0 12px 18px rgba(0,0,0,0.5)}
+.tile-raised .cut-label{color:#d4af37 !important}
+.phase-hint{font-size:17px !important;letter-spacing:.06em !important;color:#e4dccb !important;margin-bottom:10px !important}
+.select-hint{text-align:center;font-size:15px;color:#c9c1b0;margin-top:2px}
+.hand-row{padding-top:16px !important;padding-bottom:8px !important}
+@media(max-width:560px){.hand-row{overflow:visible !important}}
+.cut-label{font-size:14px !important}
+@media(max-width:560px){.hand-row .honor-sep{display:none}}
+.ctrl-pair{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -342,16 +353,16 @@ footer a:hover{color:#9ca3af}
 <div class="controls">
   <!-- 手牌タイプ -->
   <div class="ctrl-row">
-    <span class="ctrl-label">手牌</span>
+    <span class="ctrl-pair"><span class="ctrl-label">手牌</span>
     <div class="toggle-group">
       <button class="toggle-btn on" id="btn-chinitsu" onclick="setHandType('chinitsu')">清一色</button>
       <button class="toggle-btn" id="btn-honitsu" onclick="setHandType('honitsu')">混一色</button>
-    </div>
-    <span class="ctrl-label" style="margin-left:8px">向聴</span>
+    </div></span>
+    <span class="ctrl-pair"><span class="ctrl-label">向聴</span>
     <div class="toggle-group">
       <button class="toggle-btn on" id="btn-tenpai" onclick="setShan(0)">テンパイ</button>
       <button class="toggle-btn" id="btn-ichi" onclick="setShan(1)">一向聴</button>
-    </div>
+    </div></span>
   </div>
   <!-- 字牌コントロール（混一色時のみ表示） -->
   <div id="honor-ctrl" style="display:none">
@@ -541,6 +552,28 @@ function ukeGroupHTML(accepted, title, suitIdx, honorMode) {
 // ═══════════════════════════════════════════════════════════════
 //  レンダリング
 // ═══════════════════════════════════════════════════════════════
+
+// ── スマホ：1回目のタップで牌を浮かせ、2回目のタップで切る（PCはクリック1回で切る） ──
+const TWO_STEP = window.matchMedia('(hover: none)').matches;
+let raisedEl = null;
+function tapTile(el, tid) {
+  if (state.phase !== 'select') return;
+  if (raisedEl && !document.body.contains(raisedEl)) raisedEl = null;
+  if (TWO_STEP && raisedEl !== el) {
+    if (raisedEl) raisedEl.classList.remove('tile-raised');
+    raisedEl = el;
+    el.classList.add('tile-raised');
+    const h = document.getElementById('select-hint');
+    if (h) h.textContent = 'もう一度タップすると切ります（別の牌をタップで選び直し）';
+    return;
+  }
+  raisedEl = null;
+  selectTile(tid);
+}
+function selectHintText() {
+  return TWO_STEP ? '牌をタップして選び、もう一度タップで切る' : '切る牌をクリックしてください';
+}
+
 function render() {
   const app = document.getElementById('app');
 
@@ -591,8 +624,8 @@ function render() {
   // ── 手牌パネル ──
   html += `<div class="panel">`;
   if (isSelect) {
-    const mLabel = state.targetShan === 0 ? 'テンパイへの最善打' : '一向聴への最善打';
-    html += `<div class="phase-hint">▼ ${mLabel} — 切る牌を選んでください ▼</div>`;
+    const mLabel = state.targetShan === 0 ? 'テンパイが取れる' : '一向聴を保つ';
+    html += `<div class="phase-hint">${mLabel}最善の打牌は？</div>`;
   } else {
     html += `<div class="phase-hint">解析結果</div>`;
   }
@@ -613,13 +646,14 @@ function render() {
     }
     html += `<div class="${wrapCls}"
       tabindex="${isSelect ? 0 : -1}"
-      onclick="${isSelect ? `selectTile(${tid})` : ''}"
+      onclick="${isSelect ? `tapTile(this, ${tid})` : ''}"
       onkeydown="${isSelect ? `if(event.key==='Enter'||event.key===' ')selectTile(${tid})` : ''}">
       ${tileHTML(tid)}
       ${isSelect ? `<div class="cut-label">切</div>` : ''}
     </div>`;
   });
   html += `</div>`;
+  if (isSelect) html += `<div id="select-hint" class="select-hint">${selectHintText()}</div>`;
   html += `</div>`;
 
   // ── 結果パネル ──
