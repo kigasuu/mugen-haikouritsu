@@ -349,6 +349,19 @@ footer a:hover{color:#9ca3af}
 .dl-back-item{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;border:1px solid transparent}
 .dl-back-item.dl-chosen{border:2px solid #f59e0b;background:rgba(245,158,11,0.10)}
 .dl-back-shan{font-size:14px;color:#f87171;font-weight:700}
+
+/* 全打牌の比較：1打牌1行 */
+.dl-row{position:relative;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 12px 10px !important;margin-bottom:12px !important}
+.dl-left{display:flex;align-items:center;gap:10px;width:250px;flex:0 0 auto}
+.dl-info{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;white-space:nowrap}
+.dl-tag{position:absolute;top:-10px;left:10px;font-size:12px !important;padding:1px 9px !important}
+.dl-tiles{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 300px}
+.dl-backrow{opacity:.85}
+.dl-backrow .dl-discard .tile{filter:grayscale(35%)}
+.dl-back-shan{font-size:15px;color:#f87171;font-weight:700}
+.dl-backrow{padding:6px 12px !important;margin-bottom:8px !important}
+.dl-backrow .tile-sm{width:34px;height:46px}
+@media(max-width:560px){.dl-left{width:auto}.dl-tiles{flex-basis:100%;gap:4px}.dl-tiles .tile-sm{width:36px;height:49px}.dl-count{font-size:12px}}
 </style>
 </head>
 <body>
@@ -712,45 +725,6 @@ function render() {
       <div class="verdict-text">${isOk ? '✓ 最善手！' : '✗ 改善の余地あり'}</div>
       <div class="verdict-sub">${isOk ? `連続正解 ${cs2.streak}回${fire}` : (userRes && userRes.isMaxUkeire ? '受け入れ枚数は最大ですが、良形でテンパイできる枚数で劣ります' : '最善手を確認して次の問題に挑戦しましょう')}</div>
     </div>`;
-
-    // 比較ボックス
-    html += `<div class="cmp-row">`;
-    if (userRes) {
-      html += `<div class="cmp-box cmp-box-user ${isOk?'is-ok':'is-ng'}">
-        <div class="cmp-label ${isOk?'cmp-label-ok':'cmp-label-ng'}">${isOk?'✓ あなたの選択（最善）':'✗ あなたの選択'}</div>
-        <div class="cmp-inner">
-          <div class="tile-wrap" style="cursor:default">${tileHTML(chosen,{lifted:true})}</div>
-          <div>
-            <div class="cmp-stat-line"><span class="cmp-key">向聴数 </span>
-              <span class="${userRes.shanten===0?'cmp-shanten-tenpai':userRes.shanten===1?'cmp-shanten-1':'cmp-shanten-n'}">${shanLabel(userRes.shanten)}</span>
-            </div>
-            <div class="cmp-stat-line"><span class="cmp-key">有効牌 </span>
-              <span class="cmp-uke">${userRes.accepted.length}種 ${userRes.total}枚</span>${goodHTML(userRes)}
-            </div>
-          </div>
-        </div>
-      </div>`;
-    }
-    if (!isOk && bestRes) {
-      const bests = analysis.results.filter(r => r.isOptimal);
-      bests.slice(0,3).forEach(br => {
-        html += `<div class="cmp-box cmp-box-best">
-          <div class="cmp-label cmp-label-best">★ 最善手</div>
-          <div class="cmp-inner">
-            <div class="tile-wrap glow-green" style="cursor:default">${tileHTML(br.tile,{lifted:true})}</div>
-            <div>
-              <div class="cmp-stat-line"><span class="cmp-key">向聴数 </span>
-                <span class="cmp-shanten-tenpai">${shanLabel(br.shanten)}</span>
-              </div>
-              <div class="cmp-stat-line"><span class="cmp-key">有効牌 </span>
-                <span class="cmp-uke">${br.accepted.length}種 ${br.total}枚</span>${goodHTML(br)}
-              </div>
-            </div>
-          </div>
-        </div>`;
-      });
-    }
-    html += `</div>`;
 
     // 打牌ごとの受け入れ一覧
     html += ResultList.discardListHTML(analysis, chosen, tileHTML, state.targetShan);
