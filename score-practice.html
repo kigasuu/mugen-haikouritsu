@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>麻雀 点数計算練習 — 無限に出題される点数当てクイズ | 牌効率道場</title>
+<meta name="description" content="麻雀の点数計算を練習できる無料クイズ。和了った手牌と状況を見て点数を4択で答えると、役・翻・符の内訳を解説します。">
+<meta name="keywords" content="麻雀,点数計算,練習,符計算,クイズ,問題">
+<meta property="og:title" content="麻雀 点数計算練習 | 牌効率道場">
+<meta property="og:description" content="手牌と状況から点数を当てる4択クイズ。役・符の内訳つきで点数計算が身につく。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mugen-haikouritsu.pages.dev/ogp.png">
+<link rel="canonical" href="https://mugen-haikouritsu.pages.dev/score-practice.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/score.css">
+<style>
+.q-situ{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.q-tag{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:3px 12px;font-size:15px}
+.q-tag.hot{background:#14532d;border-color:#16a34a;color:#bbf7d0;font-weight:700}
+.q-hand{display:flex;flex-wrap:wrap;gap:3px 3px;row-gap:22px;justify-content:center;align-items:flex-end;margin:6px 0 4px;padding-bottom:18px}
+.q-hand .t{width:40px;height:54px}
+.q-win{margin-left:10px;position:relative}
+.q-win .t{outline:3px solid #fbbf24;outline-offset:1px}
+.q-win small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:12px;color:#fbbf24}
+.q-dora{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:22px;font-size:14px;color:#c9c1b0}
+.q-question{text-align:center;font-size:18px;font-weight:700;margin:16px 0 10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.2);color:#e8dcc8;border-radius:12px;padding:14px 6px;font-size:19px;font-weight:700;cursor:pointer}
+.choice:hover{border-color:#d4af37}
+.choice.correct{border-color:#4ade80;background:rgba(74,222,128,0.15);color:#bbf7d0}
+.choice.wrong{border-color:#f59e0b;background:rgba(245,158,11,0.12);color:#fde68a}
+.choice:disabled{cursor:default}
+.verdict{text-align:center;font-size:24px;font-weight:900;margin:14px 0 6px;font-family:'Noto Serif JP',serif}
+.verdict.ok{color:#4ade80}.verdict.ng{color:#fbbf24}
+.btn-next{display:block;margin:16px auto 0;background:linear-gradient(135deg,#c9952a,#d4af37);color:#1a1200;border:none;border-radius:12px;padding:12px 36px;font-size:17px;font-weight:900;cursor:pointer}
+.stats{display:flex;justify-content:center;gap:16px;font-size:15px;color:#c9c1b0;margin:6px 0 2px}
+.stats b{color:#e8dcc8}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:14px;margin-top:8px}
+.stats-reset{display:block;margin:4px auto 0;background:transparent;border:none;color:#a7b0bb;font-size:12px;text-decoration:underline;cursor:pointer}
+@media(max-width:560px){.q-hand .t{width:calc((100vw - 60px)/15);height:auto;aspect-ratio:47/63}}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="nav-logo">牌効率道場</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">通常練習</a>
+    <a href="chiitsu.html" class="nav-link">染め手道場</a>
+    <a href="score.html" class="nav-link">点数計算</a>
+    <a href="score-practice.html" class="nav-link active">点数練習</a>
+    <a href="guide.html" class="nav-link">牌効率とは</a>
+    <a href="about.html" class="nav-link">このサイトについて</a>
+  </div>
+</nav>
+
+<header class="site-header">
+  <div class="sub">SCORE CALCULATION DRILL</div>
+  <h1>点数計算練習</h1>
+  <div class="stats" id="stats"></div>
+  <button class="stats-reset" id="reset">成績をリセット</button>
+  <div class="opts">
+    <label><input type="checkbox" id="o-meld" checked> 鳴きのある手も出す</label>
+    <label><input type="checkbox" id="o-dealer" checked> 親の手も出す</label>
+    <label><input type="checkbox" id="o-kiriage"> 切り上げ満貫あり</label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="quiz"></section>
+  <p class="hint" style="text-align:center">わからない手は <a href="score.html">点数計算機</a> で確認できます。</p>
+</main>
+
+<footer>
+  <p class="tile-credit">牌画像：<a href="https://mj-king.net/sozai/" target="_blank" rel="noopener">麻雀素材［麻雀王国］</a></p>
+  <p>© 2026 牌効率道場</p>
+  <p style="margin-top:8px">
+    <a href="index.html">通常練習</a>
+    <a href="chiitsu.html">染め手道場</a>
+    <a href="score.html">点数計算機</a>
+    <a href="guide.html">牌効率とは</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </p>
+</footer>
+
+<script src="js/score.js"></script>
+<script src="js/score-ui.js"></script>
+<script src="js/score-practice.js"></script>
+</body>
+</html>
